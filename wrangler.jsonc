@@ -3,6 +3,11 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
   "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
-  "vars": { "APP_ORIGIN": "https://psyche.virorah.com" }
-  // Secrets (set with `wrangler secret put`): AIRTABLE_TOKEN, AIRTABLE_BASE_ID, CLERK_JWKS_URL, CLERK_ISSUER, RESEND_API_KEY
+  "vars": {
+    "APP_ORIGIN": "https://psyche.virorah.com",
+    "AIRTABLE_BASE_ID": "appgZ50t8tF7QdJ1P",
+    "CLERK_ISSUER": "https://trusted-dassie-3545.clerk.accounts.dev",
+    "CLERK_JWKS_URL": "https://trusted-dassie-3545.clerk.accounts.dev/.well-known/jwks.json"
+  }
+  // Secrets (set with `wrangler secret put`): AIRTABLE_TOKEN, CLERK_SECRET_KEY, RESEND_API_KEY, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET, DODO_WEBHOOK_SECRET
 }

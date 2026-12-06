@@ -57,15 +57,33 @@ test("bands and combined score", () => {
   assert.equal(sc.credit_vampire.intensity, null);
 });
 
-test("report uses content when ready and falls back for pending archetypes", () => {
+test("report builds for every archetype", () => {
   const ready = buildReport({ spineless_protector: { score: 80, band: "high" } });
   assert.equal(ready.contentReady, true);
-  const pending = buildReport({ fear_merchant: { score: 80, band: "high" } });
-  assert.equal(pending.contentReady, false);
+  for (const a of ARCHETYPES) {
+    const r = buildReport({ [a]: { score: 80, band: "high" } });
+    assert.equal(r.contentReady, true, a);
+  }
 });
 
 test("no em dashes in shipped copy", async () => {
   const { CONTENT } = await import("../src/tools/derailment/content.js");
   const q = await import("../src/tools/derailment/questions.js");
   assert.ok(!JSON.stringify([CONTENT, q.SCENARIOS, q.COUNT_ITEMS, q.INSTRUCTION]).includes("—"));
+});
+
+test("all 8 archetypes have complete, reviewed-ready content", async () => {
+  const { CONTENT } = await import("../src/tools/derailment/content.js");
+  for (const a of ARCHETYPES) {
+    const c = CONTENT[a];
+    assert.ok(c?.name, a);
+    for (const b of ["low", "moderate", "high"]) {
+      assert.ok(c.bands[b].headline.length > 10, `${a} ${b} headline`);
+      assert.ok(c.bands[b].pattern.length > 40, `${a} ${b} pattern`);
+    }
+    assert.equal(c.causes.length, 3, `${a} causes`);
+    assert.equal(c.risks.length, 3, `${a} risks`);
+    for (const d of ["d30", "d60", "d90"]) assert.equal(c.plan[d].length, 2, `${a} ${d}`);
+    assert.ok(c.script.length > 30, `${a} script`);
+  }
 });

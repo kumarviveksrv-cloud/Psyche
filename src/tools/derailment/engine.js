@@ -1,34 +1,43 @@
-import { QUESTIONS, ARCHETYPES } from "./questions.js";
+import { SCENARIOS, COUNT_ITEMS, COUNT_SCORES, ARCHETYPES } from "./questions.js";
 import { CONTENT } from "./content.js";
 
-export const screener = () => QUESTIONS.filter((x) => x.stage === 1);
-
+export const screener = () => SCENARIOS;
 export const band = (s) => (s >= 70 ? "high" : s >= 40 ? "moderate" : "low");
 
-// Score 0-100 per archetype from answers {id: 1..5}. Only archetypes with at least one answered item appear.
-export function score(answers) {
+const optionArchetype = Object.fromEntries(SCENARIOS.flatMap((s) => s.options.map((o) => [o.id, o.archetype])));
+
+// answers.scenarios = { s1: { most: "s1a", least: "s1c" }, ... }  answers.counts = { c_sp: 0..3, ... }
+// Pull (0-100) = how strongly an archetype is chosen as "most like me" versus "least like me". Each archetype appears 6 times, so net runs -6..+6.
+export function pull(scenarioAnswers = {}) {
+  const net = Object.fromEntries(ARCHETYPES.map((a) => [a, 0]));
+  for (const ans of Object.values(scenarioAnswers)) {
+    if (ans?.most && ans?.least && ans.most === ans.least) throw new Error("most and least must differ");
+    if (ans?.most) net[optionArchetype[ans.most]] += 1;
+    if (ans?.least) net[optionArchetype[ans.least]] -= 1;
+  }
+  return Object.fromEntries(ARCHETYPES.map((a) => [a, Math.round(((net[a] + 6) / 12) * 100)]));
+}
+
+// After stage 1, ask 30-day counts for the 4 archetypes with the strongest pull.
+export function followUps(scenarioAnswers) {
+  const p = pull(scenarioAnswers);
+  const top = [...ARCHETYPES].sort((a, b) => p[b] - p[a] || ARCHETYPES.indexOf(a) - ARCHETYPES.indexOf(b)).slice(0, 4);
+  return COUNT_ITEMS.filter((c) => top.includes(c.archetype));
+}
+
+export function score(answers = {}) {
+  const p = pull(answers.scenarios);
   const out = {};
   for (const a of ARCHETYPES) {
-    const items = QUESTIONS.filter((x) => x.archetype === a && answers[x.id] != null);
-    if (!items.length) continue;
-    const vals = items.map((x) => (x.rev ? 6 - answers[x.id] : answers[x.id]));
-    const mean = vals.reduce((s, v) => s + v, 0) / vals.length;
-    const s = Math.round(((mean - 1) / 4) * 100);
-    out[a] = { score: s, band: band(s), answered: items.length };
+    const item = COUNT_ITEMS.find((c) => c.archetype === a);
+    const idx = answers.counts?.[item.id];
+    const intensity = idx == null ? null : COUNT_SCORES[idx];
+    const combined = intensity == null ? p[a] : Math.round(0.5 * p[a] + 0.5 * intensity);
+    out[a] = { pull: p[a], intensity, score: combined, band: band(combined) };
   }
   return out;
 }
 
-// After the screener, ask the 4 follow-ups for the 3 highest archetypes (ties broken by bank order).
-export function followUps(screenerAnswers) {
-  const sc = score(screenerAnswers);
-  const top = Object.keys(sc)
-    .sort((a, b) => sc[b].score - sc[a].score || ARCHETYPES.indexOf(a) - ARCHETYPES.indexOf(b))
-    .slice(0, 3);
-  return QUESTIONS.filter((x) => x.stage === 2 && top.includes(x.archetype));
-}
-
-// Assemble a report from fragments. Falls back gracefully while content is still being written.
 export function buildReport(scores) {
   const ranked = Object.entries(scores).sort((a, b) => b[1].score - a[1].score);
   const [primaryKey, primary] = ranked[0] || [];

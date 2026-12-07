@@ -1,0 +1,32 @@
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+export function inviteEmail({ fromName, link, days }) {
+  const subject = `${fromName} would value your honest view (2 minutes)`;
+  const text = [
+    `${fromName} has asked you for honest feedback through Virorah Psyche, a professional development platform.`,
+    ``,
+    `It takes about 2 minutes: 8 short questions about how they come across at work. Your answers are combined with other responses and are never shown on their own. No account is needed.`,
+    ``,
+    `Open this link to respond: ${link}`,
+    `The link works once and expires in ${days} days.`,
+    ``,
+    `This request was sent by a Virorah Psyche user, and we have not verified who they are. If you do not know this person, ignore this email.`,
+  ].join("\n");
+  const html = `<p>${esc(fromName)} has asked you for honest feedback through Virorah Psyche, a professional development platform.</p>
+<p>It takes about 2 minutes: 8 short questions about how they come across at work. Your answers are combined with other responses and are never shown on their own. No account is needed.</p>
+<p><a href="${esc(link)}">Give your feedback</a></p>
+<p>The link works once and expires in ${days} days.</p>
+<p style="color:#666;font-size:13px">This request was sent by a Virorah Psyche user, and we have not verified who they are. If you do not know this person, ignore this email.</p>`;
+  return { subject, text, html };
+}
+
+// One request for the whole batch, so a 5-invite send stays inside Resend's per-second rate limit.
+export async function sendBatch(env, messages, f = fetch) {
+  const from = env.EMAIL_FROM || "Virorah Psyche <psyche@virorah.com>";
+  const res = await f("https://api.resend.com/emails/batch", {
+    method: "POST",
+    headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
+    body: JSON.stringify(messages.map((m) => ({ from, to: [m.to], subject: m.subject, html: m.html, text: m.text }))),
+  });
+  if (!res.ok) throw new Error(`email_${res.status}`);
+}

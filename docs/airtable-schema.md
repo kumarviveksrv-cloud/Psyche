@@ -17,3 +17,5 @@ Every row is keyed by `clerk_user_id`. The Worker adds that filter to every quer
 | Downloads | Log of generated PDF, Excel, Word artifacts |
 
 Design note: results from all assessments share one table with a `tool` field. Twenty per-tool tables would be unmanageable and the Airtable record cap is per base.
+
+Johari_Invites also holds `owner_display_name` (the name the owner typed for the invite, unverified) so the responder page can say who is asking.

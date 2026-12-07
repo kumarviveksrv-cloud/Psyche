@@ -1,0 +1,62 @@
+import { h, mount } from "./dom.js";
+import { initAuth, auth, signedIn } from "./auth.js";
+import { ApiError, explain } from "./api.js";
+import { landing } from "./views/landing.js";
+import { authView } from "./views/auth.js";
+import { dashboard } from "./views/dashboard.js";
+import { mirrorPage, sessionPage } from "./views/mirror.js";
+import { respondPage } from "./views/respond.js";
+
+const main = document.getElementById("main"), header = document.getElementById("site-header");
+const routes = [
+  { re: /^\/$/, public: true, run: (m) => (signedIn() ? "/dashboard" : landing(main)) },
+  { re: /^\/sign-in$/, public: true, run: () => authView("in")(main) },
+  { re: /^\/sign-up$/, public: true, run: () => authView("up")(main) },
+  { re: /^\/dashboard$/, run: () => dashboard(main) },
+  { re: /^\/mirror$/, run: () => mirrorPage(main) },
+  { re: /^\/mirror\/session\/([12])$/, run: (m) => sessionPage(main, Number(m[1]), navigate) },
+  { re: /^\/respond\/([A-Za-z0-9_-]+)$/, public: true, bare: true, run: (m) => respondPage(main, m[1]) },
+];
+
+function drawHeader(bare) {
+  const user = h("div", {});
+  mount(header, h("a", { href: "/", class: "wordmark", "data-link": "" }, "Virorah Psyche"),
+    bare ? null : h("nav", { class: "site-nav", "aria-label": "Main" },
+      signedIn() ? [h("a", { href: "/dashboard", "data-link": "" }, "Dashboard"), h("a", { href: "/mirror", "data-link": "" }, "Mirror"), user]
+        : [h("a", { href: "/sign-in", "data-link": "" }, "Sign in")]));
+  if (!bare && signedIn()) auth().mountUserButton(user);
+}
+
+async function render() {
+  const path = location.pathname.replace(/\/+$/, "") || "/";
+  const route = routes.find((r) => r.re.test(path));
+  if (!route) { mount(main, h("div", { class: "stack" }, h("h1", {}, "Page not found"), h("p", { class: "lede" }, "That address does not exist."), h("a", { href: "/", class: "btn", "data-link": "" }, "Go to the start"))); return; }
+  if (!route.public && !signedIn()) return navigate("/sign-in", true);
+  drawHeader(route.bare);
+  try {
+    const out = await route.run(route.re.exec(path));
+    if (typeof out === "string" && out.startsWith("/")) return navigate(out, true); // redirect
+    document.title = out ? `${out} - Virorah Psyche` : "Virorah Psyche";
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 401) return navigate("/sign-in", true);
+    console.error(e);
+    mount(main, h("div", { class: "stack" }, h("h1", {}, "Something went wrong"), h("p", { class: "lede" }, e instanceof ApiError ? explain(e) : "This page could not load. Reload to try again."), h("button", { class: "btn", type: "button", onclick: render }, "Try again")));
+  }
+  window.scrollTo(0, 0); main.focus({ preventScroll: true });
+}
+
+export function navigate(path, replace = false) {
+  (replace ? history.replaceState : history.pushState).call(history, {}, "", path);
+  return render();
+}
+document.addEventListener("click", (e) => {
+  const a = e.target.closest?.("a[data-link]");
+  if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || a.origin !== location.origin) return;
+  e.preventDefault(); navigate(a.pathname + a.search);
+});
+addEventListener("popstate", render);
+
+initAuth().then(render).catch((e) => {
+  console.error(e);
+  mount(main, h("div", { class: "stack" }, h("h1", {}, "Sign-in could not load"), h("p", { class: "lede" }, "Psyche needs to reach its sign-in service. Check your connection, turn off any content blocker for this site, and reload.")));
+});

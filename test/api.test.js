@@ -60,7 +60,7 @@ test("mirror sessions validate, upsert, and the report unlocks after both", asyn
   assert.equal(db.tables.Assessment_Results.length, 1);
   await call("POST", "/api/tools/mirror/session/2", { user: "u1|essential", body: { answers: allMirror(3) } });
   rep = await j(await call("GET", "/api/tools/mirror/report", { user: "u1|essential" }));
-  assert.equal(rep.body.status, "ready"); assert.equal(rep.body.johari, null); assert.equal(rep.body.blueprint.length, 3);
+  assert.equal(rep.body.status, "ready"); assert.equal(rep.body.dimensions.length, 8); assert.equal(rep.body.johari, null); assert.equal(rep.body.blueprint.length, 3);
   assert.equal(rep.body.johariProgress.needed, 3);
 });
 

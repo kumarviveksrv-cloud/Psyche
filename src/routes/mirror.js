@@ -38,6 +38,7 @@ export async function report({ db, userId }) {
   const jr = johari(work, responses);
   return json({
     status: "ready",
+    dimensions: DIMENSIONS.map(({ id, name, low, high }) => ({ id, name, low, high })),
     gaps: gaps(home, work),
     hiddenSelf: hiddenSelf(home, work, jr),
     blueprint: blueprint(home, work, jr),

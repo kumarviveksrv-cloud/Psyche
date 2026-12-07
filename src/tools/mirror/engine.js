@@ -49,7 +49,7 @@ export function blueprint(home, work, johariRows) {
     .sort((a, b) => Math.abs(b.s - 50) - Math.abs(a.s - 50))
     .slice(0, 2)
     .map((x) => PHRASES[x.id][pole(x.s)]);
-  const s1 = strengths.length === 2 ? `At my best, I ${strengths[0]} and ${strengths[1]}.`
+  const s1 = strengths.length === 2 ? `At my best, I ${strengths[0]}, and I ${strengths[1]}.`
     : strengths.length === 1 ? `At my best, I ${strengths[0]}.`
     : "At my best, I adapt my style to what the moment needs.";
 

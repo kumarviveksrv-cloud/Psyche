@@ -62,3 +62,9 @@ test("blueprint is exactly three sentences, no em dashes, and works without joha
 test("no em dashes in any shipped Mirror copy", () => {
   assert.ok(!JSON.stringify([DIMENSIONS, FRAGMENTS, PHRASES]).includes("—"));
 });
+
+test("blueprint first sentence joins two strengths without a run of ands", () => {
+  const home = all(3), work = { ...all(3), ownership: 5, structure: 5 };
+  const bp = blueprint(home, work, null);
+  assert.match(bp[0], /^At my best, I .+, and I .+\.$/);
+});

@@ -42,7 +42,7 @@ function startView(done) {
     link(`/mirror/session/${n}`, done[n] ? "Retake" : "Start", `btn${done[n] ? " secondary" : ""}`));
   return h("div", { class: "stack", style: "--gap:2rem" },
     h("h1", {}, "Mirror"),
-    h("p", { class: "lede" }, "Mirror compares how you show up in two settings. Each session is 8 questions and takes about 4 minutes. Your report appears when both are done."),
+    h("p", { class: "lede" }, "Mirror measures the gap between how you behave at home and at work. Each session is 8 questions and takes about 4 minutes. The report unlocks when both are done, and you can then add colleague views."),
     h("div", { class: "rows" }, row(1, "At home", "How you are with the people closest to you."), row(2, "At work", "How you are with colleagues and in meetings.")));
 }
 
@@ -115,9 +115,9 @@ export async function mirrorPage(root) {
 
   mount(root, h("div", { class: "stack", style: "--gap:1.5rem" },
     h("div", { class: "actions", style: "margin-bottom:1.5rem" }, h("h1", { style: "margin-right:auto" }, "Your Mirror"), link("/mirror/session/1", "Retake at home", "btn secondary"), link("/mirror/session/2", "Retake at work", "btn secondary")),
-    h("section", { class: "section", style: "border:0;margin-top:1rem;padding-top:0" }, h("h2", { style: "margin-bottom:1rem" }, "In three sentences"), h("div", { class: "blueprint" }, rep.blueprint.map((s) => h("p", {}, s)))),
+    h("section", { class: "section", style: "border:0;margin-top:1rem;padding-top:0" }, h("h2", { style: "margin-bottom:1rem" }, "Summary"), h("div", { class: "blueprint" }, rep.blueprint.map((s) => h("p", {}, s)))),
     h("section", { class: "section" },
-      h("h2", { style: "margin-bottom:1rem" }, "Home and work"), legend(["home", "work"]),
+      h("h2", { style: "margin-bottom:1rem" }, "Home versus work"), legend(["home", "work"]),
       rep.johari && rep.hiddenSelf.length ? h("p", { class: "notice read", style: "margin:1rem 0" }, `Colleagues may not see this side of you: ${rep.hiddenSelf.map((x) => x.name.toLowerCase()).join(", ")}.`) : null,
       live.map(gapView),
       same.length ? h("details", { style: "margin-top:1.25rem" }, h("summary", {}, `Same in both: ${same.map((g) => g.name.toLowerCase()).join(", ")}`), same.map(gapView)) : null),

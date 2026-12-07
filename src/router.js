@@ -1,0 +1,62 @@
+import { hasAccess, TOOL_PLAN } from "./plans.js";
+import { json, readJson } from "./lib/http.js";
+import * as derailment from "./routes/derailment.js";
+import * as mirror from "./routes/mirror.js";
+import * as johari from "./routes/johari.js";
+
+// deps: { verify(request, env) -> claims|null, db, mail(messages) }. Injected so the whole API is testable without network.
+export async function handle(request, env, deps) {
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/\/+$/, "");
+  const method = request.method;
+  try {
+    if (path === "/api/health") return json({ ok: true, product: "Virorah Psyche" });
+
+    // Public, token-credentialed responder routes (no login).
+    const pub = path.match(/^\/api\/respond\/([^/]+)$/);
+    if (pub) {
+      if (method === "GET") return await johari.respondInfo({ db: deps.db, token: pub[1] });
+      if (method === "POST") {
+        const b = await readJson(request);
+        if (b.error) return json({ error: b.error }, 400);
+        return await johari.respondSubmit({ db: deps.db, token: pub[1], body: b.value });
+      }
+      return json({ error: "method_not_allowed" }, 405);
+    }
+
+    const claims = await deps.verify(request, env).catch(() => null);
+    if (!claims) return json({ error: "unauthorized" }, 401);
+    const plan = claims.metadata?.plan || claims.public_metadata?.plan || "free";
+    const ctx = { db: deps.db, mail: deps.mail, env, url, userId: claims.sub, plan };
+    const needs = async () => { const b = await readJson(request); return b; };
+
+    if (path === "/api/me" && method === "GET") return json({ userId: claims.sub, plan });
+
+    const tool = path.match(/^\/api\/tools\/(derailment|mirror)\//)?.[1];
+    if (tool && !hasAccess(plan, TOOL_PLAN[tool])) return json({ error: "upgrade_required", required: TOOL_PLAN[tool] }, 403);
+
+    const get = (p) => method === "GET" && path === p;
+    const post = (p) => method === "POST" && path === p;
+    const sessionPost = method === "POST" && path.match(/^\/api\/tools\/mirror\/session\/([12])$/);
+
+    if (get("/api/tools/derailment/questions")) return derailment.questions(ctx);
+    if (get("/api/tools/derailment/latest")) return await derailment.latest(ctx);
+    if (get("/api/tools/mirror/questions")) return mirror.questions(ctx);
+    if (get("/api/tools/mirror/report")) return await mirror.report(ctx);
+    if (get("/api/mirror/invites")) return await johari.listInvites(ctx);
+
+    if (post("/api/tools/derailment/followups") || post("/api/tools/derailment/submit") || sessionPost || post("/api/mirror/invites")) {
+      const b = await needs();
+      if (b.error) return json({ error: b.error }, 400);
+      const c = { ...ctx, body: b.value };
+      if (path.endsWith("/followups")) return derailment.followups(c);
+      if (path.endsWith("/submit")) return await derailment.submit(c);
+      if (sessionPost) return await mirror.saveSession({ ...c, session: Number(sessionPost[1]) });
+      return await johari.createInvites(c);
+    }
+    return json({ error: "not_found" }, 404);
+  } catch (err) {
+    console.error("api_error", err?.message); // message only: never log request bodies, tokens or emails
+    return err?.message === "airtable_busy" ? json({ error: "busy" }, 503, { "retry-after": "5" }) : json({ error: "server_error" }, 500);
+  }
+}

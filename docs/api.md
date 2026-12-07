@@ -1,0 +1,35 @@
+# Worker API
+
+All routes are JSON. Authenticated routes need `Authorization: Bearer <Clerk session token>`. Plan is read from the token, never from the request.
+Errors are `{ "error": "<code>" }`. Server faults return a bare `server_error`; details go to logs only.
+
+| Method and path | Auth | Purpose |
+| --- | --- | --- |
+| GET `/api/health` | none | Liveness |
+| GET `/api/me` | login | User id and plan |
+| GET `/api/tools/derailment/questions` | login | 12 scenarios (no archetype info) |
+| POST `/api/tools/derailment/followups` | login | `{scenarios}` returns the 4 count items for this person |
+| POST `/api/tools/derailment/submit` | login | `{scenarios, counts}` scores, saves, returns the report |
+| GET `/api/tools/derailment/latest` | login | Latest saved report (rebuilt from stored scores) |
+| GET `/api/tools/mirror/questions?session=1\|2` | login | 8 dimensions, home (1) or work (2) wording |
+| POST `/api/tools/mirror/session/1\|2` | login | `{answers: {dimension: 1..5}}` saves or replaces that session |
+| GET `/api/tools/mirror/report` | login | Gaps, hidden self, blueprint, Johari (after 3 responses) |
+| POST `/api/mirror/invites` | login | `{fromName, emails[3..5]}` creates single-use links and emails them |
+| GET `/api/mirror/invites` | login | Masked emails with status. Never returns tokens or answers |
+| GET `/api/respond/:token` | token | Questions for a responder (wording about the owner) |
+| POST `/api/respond/:token` | token | `{answers}` submits once; the link then stops working |
+
+## Invite rules
+- Needs the owner's work session (Mirror session 2) first.
+- 3 to 5 distinct valid emails per request, at most 10 invited per rolling 30 days, no repeat addresses.
+- Token: 256 random bits, only its SHA-256 is stored, link works once and expires after 21 days.
+- Individual responses are never shown to the owner. Johari appears only once 3 responses are in.
+- If the email send fails, the new invites are marked expired so no live link exists for an email that never went out.
+- Responder pages use the link `APP_ORIGIN/respond/<token>` (UI not built yet).
+
+## Known gaps
+- No rate limit on `/api/respond/*`. Well-formed random tokens each cost one Airtable query, so a flood could use up Airtable's ~5 requests per second per base. Add a Cloudflare rate-limiting rule on that path.
+- The invite sender name is typed by the owner and is not verified. The email says so, and the 10 per 30 days cap limits abuse. Better: use the verified account email once the Clerk session token carries it.
+
+## Email
+Invites are sent from `psyche@virorah.com` with reply-to `info@virorah.com`. Override with the `EMAIL_FROM` and `EMAIL_REPLY_TO` variables.

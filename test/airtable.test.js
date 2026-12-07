@@ -41,5 +41,6 @@ test("invite email escapes HTML in names and sends one batch request", async () 
   await sendBatch({ RESEND_API_KEY: "k" }, [{ to: "a@b.com", ...m }], async (url, init) => { seen = { url, init }; return { ok: true }; });
   assert.equal(seen.url, "https://api.resend.com/emails/batch");
   assert.equal(JSON.parse(seen.init.body)[0].from, "Virorah Psyche <psyche@virorah.com>");
+  assert.equal(JSON.parse(seen.init.body)[0].reply_to, "info@virorah.com");
   await assert.rejects(sendBatch({}, [], async () => ({ ok: false, status: 422 })), /email_422/);
 });

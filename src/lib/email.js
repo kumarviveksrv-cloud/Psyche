@@ -23,10 +23,11 @@ export function inviteEmail({ fromName, link, days }) {
 // One request for the whole batch, so a 5-invite send stays inside Resend's per-second rate limit.
 export async function sendBatch(env, messages, f = fetch) {
   const from = env.EMAIL_FROM || "Virorah Psyche <psyche@virorah.com>";
+  const replyTo = env.EMAIL_REPLY_TO || "info@virorah.com";
   const res = await f("https://api.resend.com/emails/batch", {
     method: "POST",
     headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
-    body: JSON.stringify(messages.map((m) => ({ from, to: [m.to], subject: m.subject, html: m.html, text: m.text }))),
+    body: JSON.stringify(messages.map((m) => ({ from, reply_to: replyTo, to: [m.to], subject: m.subject, html: m.html, text: m.text }))),
   });
   if (!res.ok) throw new Error(`email_${res.status}`);
 }

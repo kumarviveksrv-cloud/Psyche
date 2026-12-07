@@ -30,4 +30,6 @@ Errors are `{ "error": "<code>" }`. Server faults return a bare `server_error`; 
 ## Known gaps
 - No rate limit on `/api/respond/*`. Well-formed random tokens each cost one Airtable query, so a flood could use up Airtable's ~5 requests per second per base. Add a Cloudflare rate-limiting rule on that path.
 - The invite sender name is typed by the owner and is not verified. The email says so, and the 10 per 30 days cap limits abuse. Better: use the verified account email once the Clerk session token carries it.
-- Replies to invite emails go nowhere (`psyche@virorah.com` is send-only). Decide on a reply-to address.
+
+## Email
+Invites are sent from `psyche@virorah.com` with reply-to `info@virorah.com`. Override with the `EMAIL_FROM` and `EMAIL_REPLY_TO` variables.

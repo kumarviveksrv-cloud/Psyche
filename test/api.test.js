@@ -10,19 +10,19 @@ test("health is public, everything else needs a valid login", async () => {
   assert.equal((await call("GET", "/api/health")).status, 200);
   assert.equal((await call("GET", "/api/tools/mirror/report")).status, 401);
   assert.equal((await call("POST", "/api/mirror/invites", { body: {} })).status, 401);
-  assert.equal((await call("GET", "/api/nope", { user: "u1" })).status, 404);
+  assert.equal((await call("GET", "/api/nope", { user: "u1|essential" })).status, 404);
 });
 
 test("derailment questions never reveal which archetype an option belongs to", async () => {
   const { call } = harness();
-  const text = JSON.stringify((await j(await call("GET", "/api/tools/derailment/questions", { user: "u1" }))).body);
+  const text = JSON.stringify((await j(await call("GET", "/api/tools/derailment/questions", { user: "u1|essential" }))).body);
   for (const leak of ["archetype", "spineless", "credit_vampire", "fear_merchant", "transactional"]) assert.ok(!text.includes(leak), leak);
 });
 
 test("derailment submit rejects malformed sittings", async () => {
   const { call } = harness();
   const good = derailmentBody();
-  const f = await j(await call("POST", "/api/tools/derailment/followups", { user: "u1", body: { scenarios: good } }));
+  const f = await j(await call("POST", "/api/tools/derailment/followups", { user: "u1|essential", body: { scenarios: good } }));
   assert.equal(f.status, 200); assert.equal(f.body.items.length, 4);
   const counts = Object.fromEntries(f.body.items.map((i) => [i.id, 1]));
   const bad = [
@@ -33,33 +33,33 @@ test("derailment submit rejects malformed sittings", async () => {
     { scenarios: { s1: good.s1 }, counts },
     { scenarios: good },
   ];
-  for (const b of bad) assert.equal((await call("POST", "/api/tools/derailment/submit", { user: "u1", body: b })).status, 400);
+  for (const b of bad) assert.equal((await call("POST", "/api/tools/derailment/submit", { user: "u1|essential", body: b })).status, 400);
 });
 
 test("derailment submit saves a result and latest returns it, only for the owner", async () => {
   const { call, db } = harness();
   const good = derailmentBody();
-  const f = await j(await call("POST", "/api/tools/derailment/followups", { user: "u1", body: { scenarios: good } }));
+  const f = await j(await call("POST", "/api/tools/derailment/followups", { user: "u1|essential", body: { scenarios: good } }));
   const counts = Object.fromEntries(f.body.items.map((i) => [i.id, 2]));
-  const r = await j(await call("POST", "/api/tools/derailment/submit", { user: "u1", body: { scenarios: good, counts } }));
+  const r = await j(await call("POST", "/api/tools/derailment/submit", { user: "u1|essential", body: { scenarios: good, counts } }));
   assert.equal(r.status, 200); assert.ok(r.body.report.primary.name);
   assert.equal(db.tables.Assessment_Results.length, 1);
   assert.equal(db.tables.Assessment_Results[0].fields.clerk_user_id, "u1");
-  assert.equal((await j(await call("GET", "/api/tools/derailment/latest", { user: "u1" }))).status, 200);
-  assert.equal((await j(await call("GET", "/api/tools/derailment/latest", { user: "u2" }))).status, 404);
+  assert.equal((await j(await call("GET", "/api/tools/derailment/latest", { user: "u1|essential" }))).status, 200);
+  assert.equal((await j(await call("GET", "/api/tools/derailment/latest", { user: "u2|essential" }))).status, 404);
 });
 
 test("mirror sessions validate, upsert, and the report unlocks after both", async () => {
   const { call, db } = harness();
-  assert.equal((await call("POST", "/api/tools/mirror/session/1", { user: "u1", body: { answers: { voice: 9 } } })).status, 400);
-  assert.equal((await call("POST", "/api/tools/mirror/session/3", { user: "u1", body: { answers: allMirror(3) } })).status, 404);
-  let rep = await j(await call("GET", "/api/tools/mirror/report", { user: "u1" }));
+  assert.equal((await call("POST", "/api/tools/mirror/session/1", { user: "u1|essential", body: { answers: { voice: 9 } } })).status, 400);
+  assert.equal((await call("POST", "/api/tools/mirror/session/3", { user: "u1|essential", body: { answers: allMirror(3) } })).status, 404);
+  let rep = await j(await call("GET", "/api/tools/mirror/report", { user: "u1|essential" }));
   assert.deepEqual(rep.body, { status: "incomplete", done: { 1: false, 2: false } });
-  await call("POST", "/api/tools/mirror/session/1", { user: "u1", body: { answers: allMirror(2) } });
-  await call("POST", "/api/tools/mirror/session/1", { user: "u1", body: { answers: allMirror(4) } }); // retake updates, not duplicates
+  await call("POST", "/api/tools/mirror/session/1", { user: "u1|essential", body: { answers: allMirror(2) } });
+  await call("POST", "/api/tools/mirror/session/1", { user: "u1|essential", body: { answers: allMirror(4) } }); // retake updates, not duplicates
   assert.equal(db.tables.Assessment_Results.length, 1);
-  await call("POST", "/api/tools/mirror/session/2", { user: "u1", body: { answers: allMirror(3) } });
-  rep = await j(await call("GET", "/api/tools/mirror/report", { user: "u1" }));
+  await call("POST", "/api/tools/mirror/session/2", { user: "u1|essential", body: { answers: allMirror(3) } });
+  rep = await j(await call("GET", "/api/tools/mirror/report", { user: "u1|essential" }));
   assert.equal(rep.body.status, "ready"); assert.equal(rep.body.johari, null); assert.equal(rep.body.blueprint.length, 3);
   assert.equal(rep.body.johariProgress.needed, 3);
 });
@@ -141,6 +141,15 @@ test("invite limits: no repeats, 10 per 30 days, and a failed email send leaves 
 test("server errors never leak details", async () => {
   const h = harness();
   h.db.list = async () => { throw new Error("airtable_500 secret-detail"); };
-  const res = await j(await h.call("GET", "/api/tools/derailment/latest", { user: "u1" }));
+  const res = await j(await h.call("GET", "/api/tools/derailment/latest", { user: "u1|essential" }));
   assert.equal(res.status, 500); assert.deepEqual(res.body, { error: "server_error" });
+});
+
+test("plan gating: free gets Mirror, Derailment needs Essential, plan comes from the token only", async () => {
+  const { call } = harness();
+  assert.equal((await call("GET", "/api/tools/mirror/questions?session=1", { user: "free1" })).status, 200);
+  const d = await j(await call("GET", "/api/tools/derailment/questions", { user: "free1" }));
+  assert.equal(d.status, 403); assert.deepEqual(d.body, { error: "upgrade_required", required: "essential" });
+  assert.equal((await call("POST", "/api/tools/derailment/submit", { user: "free1", body: { plan: "essential" } })).status, 403);
+  for (const p of ["essential", "professional", "team"]) assert.equal((await call("GET", "/api/tools/derailment/questions", { user: `x|${p}` })).status, 200);
 });

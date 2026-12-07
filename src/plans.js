@@ -2,5 +2,5 @@
 export const PLANS = ["free", "essential", "professional", "team"];
 export const hasAccess = (userPlan, required) => PLANS.indexOf(userPlan || "free") >= PLANS.indexOf(required);
 
-// Minimum plan per tool. Free users get the two foundation tools; change here to move a tool behind a paywall.
-export const TOOL_PLAN = { mirror: "free", derailment: "free" };
+// Minimum plan per tool. Free users get Mirror; Derailment starts at Essential. Change here to move a tool behind a paywall.
+export const TOOL_PLAN = { mirror: "free", derailment: "essential" };

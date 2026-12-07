@@ -3,7 +3,7 @@
 export const CONTENT = {
   spineless_protector: {
     name: "The Spineless Protector",
-    status: "draft_for_review",
+    status: "reviewed",
     bands: {
       low: {
         headline: "Your team can count on you to speak up for them.",
@@ -38,7 +38,7 @@ export const CONTENT = {
 
   credit_vampire: {
     name: "The Credit Vampire",
-    status: "draft_for_review",
+    status: "reviewed",
     bands: {
       low: {
         headline: "You make your team visible and it shows.",
@@ -73,7 +73,7 @@ export const CONTENT = {
 
   comfort_fossil: {
     name: "The Comfort Fossil",
-    status: "draft_for_review",
+    status: "reviewed",
     bands: {
       low: { headline: "You test new ideas before you dismiss them.", pattern: "Your answers show you are open to change and willing to try things that may not work the first time. Keep making your reasoning visible, so your team learns to experiment too." },
       moderate: { headline: "You welcome change in principle and slow it down in practice.", pattern: "You support new ideas when the risk is small, but when a change could disturb numbers or routines you ask for more proof than you ever asked of the current way. Your team reads that as a signal about what is really safe to propose." },
@@ -99,7 +99,7 @@ export const CONTENT = {
 
   blame_deflector: {
     name: "The Blame Deflector",
-    status: "draft_for_review",
+    status: "reviewed",
     bands: {
       low: { headline: "You look at your own part first, and your team sees it.", pattern: "Your answers show you examine your own decisions after a setback before pointing elsewhere. That habit makes it safe for others to admit mistakes early, when they are cheapest to fix." },
       moderate: { headline: "You own the big failures and explain away the small ones.", pattern: "When the stakes are high you take responsibility, but in smaller misses you tend to reach for the timeline, the handover or someone else's dependency. Your team notices which failures get owned and which get explained." },
@@ -125,7 +125,7 @@ export const CONTENT = {
 
   capacity_blind: {
     name: "The Capacity Blind",
-    status: "draft_for_review",
+    status: "reviewed",
     bands: {
       low: { headline: "You check what your team carries before you add to it.", pattern: "Your answers show you look at workload before committing, and you give your team room to say what is realistic. That habit protects both quality and your credibility upward." },
       moderate: { headline: "You mean well, and your commitments still outrun your team.", pattern: "You usually think about workload, but under pressure you accept work first and check capacity afterwards. The team absorbs the gap through late hours that you may never see." },
@@ -151,7 +151,7 @@ export const CONTENT = {
 
   upward_pleaser: {
     name: "The Upward Pleaser",
-    status: "draft_for_review",
+    status: "reviewed",
     bands: {
       low: { headline: "You tell your boss the truth, including the awkward parts.", pattern: "Your answers show you give honest views upward and raise bad news early. Your team gets a manager whose yes can be trusted, because it was never automatic." },
       moderate: { headline: "You adjust your message to your audience more than you realise.", pattern: "You usually give honest views, but in tense moments you read your boss's reaction and shift your position. Your team sees that shift and starts to guess which version of you will turn up." },
@@ -177,7 +177,7 @@ export const CONTENT = {
 
   fear_merchant: {
     name: "The Fear Merchant",
-    status: "draft_for_review",
+    status: "reviewed",
     bands: {
       low: { headline: "People bring you problems early because it is safe to.", pattern: "Your answers show a calm response to frustration and a team that tells you bad news without hesitation. That is one of the strongest signs of healthy authority." },
       moderate: { headline: "Your frustration shows more than you may intend.", pattern: "Most of the time you are steady, but under pressure your tone can sharpen into sarcasm or a raised voice. Even occasional episodes teach a team to read your mood before they raise anything difficult." },
@@ -203,7 +203,7 @@ export const CONTENT = {
 
   transactional_extractor: {
     name: "The Transactional Extractor",
-    status: "draft_for_review",
+    status: "reviewed",
     bands: {
       low: { headline: "You know your people as well as their output.", pattern: "Your answers show you spend real time on growth and goals, not only status. People who feel known by their manager tend to give more and stay longer." },
       moderate: { headline: "You are strong on delivery and thinner on the person behind it.", pattern: "You run clear, efficient one-to-ones, though growth conversations tend to slip when delivery is under pressure. People get the sense that they are valued for what they produce." },

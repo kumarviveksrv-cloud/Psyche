@@ -1,4 +1,4 @@
-// Mirror content matrix. Gap classification per dimension and direction is a v1 heuristic for Kumar to review.
+// Mirror content matrix. Gap classification per dimension and direction: reviewed and approved by Kumar, 7 Dec 2026.
 // "up" = the user shows more of the high pole at work than at home; "down" = less.
 export const GAP_RULES = {
   voice:     { up: "positive", down: "negative" },

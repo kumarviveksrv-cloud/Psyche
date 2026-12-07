@@ -3,6 +3,7 @@ import { json, readJson } from "./lib/http.js";
 import * as derailment from "./routes/derailment.js";
 import * as mirror from "./routes/mirror.js";
 import * as johari from "./routes/johari.js";
+import { clerkWebhook } from "./routes/webhooks.js";
 
 // deps: { verify(request, env) -> claims|null, db, mail(messages) }. Injected so the whole API is testable without network.
 export async function handle(request, env, deps) {
@@ -11,6 +12,12 @@ export async function handle(request, env, deps) {
   const method = request.method;
   try {
     if (path === "/api/health") return json({ ok: true, product: "Virorah Psyche" });
+
+    // Signature-verified (Svix), not login-based.
+    if (path === "/api/webhooks/clerk") {
+      if (method !== "POST") return json({ error: "method_not_allowed" }, 405);
+      return await clerkWebhook({ request, env, db: deps.db, now: deps.now });
+    }
 
     // Public, token-credentialed responder routes (no login).
     const pub = path.match(/^\/api\/respond\/([^/]+)$/);

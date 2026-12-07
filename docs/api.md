@@ -18,6 +18,7 @@ Errors are `{ "error": "<code>" }`. Server faults return a bare `server_error`; 
 | GET `/api/mirror/invites` | login | Masked emails with status. Never returns tokens or answers |
 | GET `/api/respond/:token` | token | Questions for a responder (wording about the owner) |
 | POST `/api/respond/:token` | token | `{answers}` submits once; the link then stops working |
+| POST `/api/webhooks/clerk` | Svix signature | Clerk `user.created` / `user.updated` upsert one Users row (email, name; plan `free` on create only). Needs secret `CLERK_WEBHOOK_SECRET` |
 
 ## Invite rules
 - Needs the owner's work session (Mirror session 2) first.
@@ -28,6 +29,7 @@ Errors are `{ "error": "<code>" }`. Server faults return a bare `server_error`; 
 - Responder pages use the link `APP_ORIGIN/respond/<token>` (UI not built yet).
 
 ## Known gaps
+- `user.deleted` from Clerk is acknowledged but does nothing yet. Erasing a person's Airtable rows (DPDPA) must be built before launch.
 - No rate limit on `/api/respond/*`. Well-formed random tokens each cost one Airtable query, so a flood could use up Airtable's ~5 requests per second per base. Add a Cloudflare rate-limiting rule on that path.
 - The invite sender name is typed by the owner and is not verified. The email says so, and the 10 per 30 days cap limits abuse. Better: use the verified account email once the Clerk session token carries it.
 

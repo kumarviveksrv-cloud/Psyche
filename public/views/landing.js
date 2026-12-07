@@ -16,7 +16,7 @@ function demo() {
   update();
   const q = (key, stem) => scale({ name: `demo-${key}`, stem, low: LOW, high: HIGH, value: null, onChange: (n) => { state[key] = n; update(); } });
   return h("section", { class: "demo", "aria-labelledby": "demo-title" },
-    h("h2", { id: "demo-title" }, "Try one of the eight questions"),
+    h("h2", { id: "demo-title" }, "Try one Mirror question"),
     q("home", "In conversations with family and friends, I tend to..."),
     q("work", "In meetings at work, I tend to..."),
     out);
@@ -25,9 +25,10 @@ function demo() {
 export function landing(root) {
   mount(root,
     h("div", { class: "stack", style: "--gap:1.5rem" },
-      h("h1", { class: "read" }, "You are probably not the same person at home and at work. See how different."),
-      h("p", { class: "lede" }, "Mirror compares how you describe yourself in both places, then shows how your colleagues see you. It takes about ten minutes."),
-      h("div", { class: "actions" }, link("/sign-up", "Create your account", "btn"), link("/sign-in", "Sign in", "btn secondary"))),
+      h("h1", { class: "read" }, "Diagnostic tools for the people who develop people."),
+      h("p", { class: "lede" }, "Virorah Psyche gives L&D professionals structured instruments to open development conversations with managers and leaders. Every report is built from reviewed, rules-based content, and no AI writes it."),
+      h("ul", { class: "points" }, h("li", {}, h("strong", {}, "Mirror"), " compares how a leader behaves at home and at work, then adds how colleagues see them."), h("li", {}, h("strong", {}, "The Manager Shadow Map"), " is a 12-scenario diagnostic of eight blind spots that derail managers, with a 30, 60 and 90 day plan.")),
+      h("div", { class: "actions" }, link("/sign-up", "Create a free account", "btn"), link("/sign-in", "Sign in", "btn secondary"))),
     demo());
   return "Virorah Psyche";
 }

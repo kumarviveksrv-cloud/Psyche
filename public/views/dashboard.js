@@ -12,20 +12,23 @@ export async function dashboard(root) {
   const next = !done[1] ? 1 : !done[2] ? 2 : 0;
 
   const mirrorAction = next ? link(`/mirror/session/${next}`, next === 1 && !done[2] ? "Start Mirror" : "Continue Mirror", "btn") : link("/mirror", "View your report", "btn");
-  const mirrorState = rep.status === "ready" ? "Both sessions done" : done[1] || done[2] ? "One of two sessions done" : "Two sessions, about 4 minutes each";
+  const mirrorState = rep.status === "ready" ? "Both sessions done" : done[1] || done[2] ? "One of two sessions done" : "Two sessions, about 4 minutes each. Add colleague views afterwards.";
 
   mount(root, h("div", { class: "stack", style: "--gap:2rem" },
     h("h1", {}, name ? `Welcome, ${name}` : "Welcome"),
+    h("p", { class: "lede" }, "Assess first, then design the development conversation. New tools are added as they are built."),
     h("div", { class: "rows" },
+      h("h2", { class: "group" }, "Assess"),
       h("section", { class: "row lead" },
-        h("div", {}, h("h2", {}, "Mirror"), h("p", { class: "desc" }, "See how you show up at home, at work, and to the people around you."), h("p", { class: "small muted", style: "margin-top:.5rem" }, mirrorState)),
+        h("div", {}, h("h2", {}, "Mirror"), h("p", { class: "desc" }, "A baseline of how a leader behaves at home versus at work, compared with how colleagues see them. Use it to open a coaching or development conversation."), h("p", { class: "small muted", style: "margin-top:.5rem" }, mirrorState)),
         mirrorAction),
       h("section", { class: "row" },
         h("div", {},
           h("h2", {}, "The Manager Shadow Map ", chip(paid ? "Opening soon" : "Essential plan", paid ? "" : "good")),
-          h("p", { class: "desc" }, "Eight blind spots that quietly derail good managers. 12 scenarios, about 8 minutes, and a personal 30, 60 and 90 day plan."),
-          h("p", { class: "sample" }, "“You make your team visible and it shows.”")),
+          h("p", { class: "desc" }, "A diagnostic of eight blind spots that derail good managers. 12 scenarios, about 8 minutes, with a 30, 60 and 90 day development plan."),
+          h("p", { class: "sample" }, "Sample result line: “You make your team visible and it shows.”")),
         h("p", { class: "small muted" }, paid ? "Your plan includes it." : "Plans open soon.")),
-      h("section", { class: "row quiet" }, h("div", {}, h("h2", {}, "More tools"), h("p", { class: "desc" }, "Psychological safety, emotional intelligence and team tools are being built.")), h("span", {})))));
+      h("h2", { class: "group" }, "In development"),
+      h("section", { class: "row quiet" }, h("div", {}, h("h2", {}, "More diagnostics and planning tools"), h("p", { class: "desc" }, "Psychological safety, emotional intelligence, team dynamics and change readiness diagnostics, plus L&D planning tools such as needs analysis and ROI calculators.")), h("span", {})))));
   return "Dashboard";
 }

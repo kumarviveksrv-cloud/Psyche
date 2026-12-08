@@ -15,6 +15,11 @@ Errors are `{ "error": "<code>" }`. Server faults return a bare `server_error`; 
 | POST `/api/tools/roi/runs` | login (free) | Saves a run (inputs validated, outputs recomputed server-side). Max 50 per person, then 429 `limit_reached` |
 | GET `/api/tools/roi/runs` | login (free) | Saved runs, newest first, with headline result |
 | GET `/api/tools/roi/runs/<id>` | login (free) | One saved run, scoped to the caller; outputs recomputed from stored inputs |
+| GET `/api/tools/survey/<tool>/questions` | login (plan per tool) | Items and scale for a questionnaire tool. Never includes scoring or advice |
+| POST `/api/tools/survey/<tool>/submit` | login (plan per tool) | `{answers, context?}` all items required; scores, saves, returns the report. Max 20 sittings per tool |
+| GET `/api/tools/survey/<tool>/latest` | login (plan per tool) | Latest report, rebuilt from stored scores |
+
+Questionnaire tools are data: add a file in `src/tools/survey/defs/`, register it in `registry.js`, map its stored key and plan, and add a row to `public/catalog.js`. Tools: ld-maturity, psych-safety, change-readiness, growth-mindset, team-dynamics, coaching-readiness.
 | GET `/api/tools/mirror/questions?session=1\|2` | login | 8 dimensions, home (1) or work (2) wording |
 | POST `/api/tools/mirror/session/1\|2` | login | `{answers: {dimension: 1..5}}` saves or replaces that session |
 | GET `/api/tools/mirror/report` | login | Gaps, hidden self, blueprint, Johari (after 3 responses) |

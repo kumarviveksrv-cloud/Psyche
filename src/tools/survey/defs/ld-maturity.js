@@ -1,0 +1,73 @@
+// L&D Maturity Diagnostic. Draft content, written for this product from published L&D practice. Not a validated psychometric instrument.
+const it = (id, dimension, text, reverse = false) => ({ id, dimension, text, ...(reverse ? { reverse } : {}) });
+
+export default {
+  key: "ld-maturity", version: "ld-maturity-draft-1", name: "L&D Maturity Diagnostic",
+  tagline: "See how mature your learning function is, and which area to strengthen first.",
+  intro: "Twenty statements across five areas of an L&D function. Answer for the function as it works today, not as you would like it to work.",
+  minutes: 6, perspective: "Think of the L&D function you work in or assess.", contextLabel: "Which function is this about? (optional)",
+  bandLabels: { low: "Foundational", mid: "Developing", high: "Established" },
+  method: "Each statement is rated from strongly disagree to strongly agree. Items are averaged per area and shown from 0 to 100. Areas below 50 are foundational, 50 to 74 developing and 75 or more established.",
+  limits: "This is a self-assessment of one person's view. Use it to start a conversation with colleagues and stakeholders, and compare views before you act on a score.",
+  levels: [
+    { upTo: 20, name: "Ad hoc", meaning: "Learning happens, but mostly as one-off responses to requests. The first gain is a simple, shared way of deciding what to build." },
+    { upTo: 40, name: "Emerging", meaning: "Good practices exist in pockets. The next step is to make them the standard and to link them to business priorities." },
+    { upTo: 60, name: "Defined", meaning: "The function has clear processes. The next step is to measure results consistently and to use the data to change decisions." },
+    { upTo: 80, name: "Managed", meaning: "Practices are consistent and measured. The next step is to prove business impact and to retire what does not work." },
+    { upTo: 100, name: "Optimised", meaning: "The function is a recognised partner to the business and improves continuously. The risk now is complacency, so keep testing your assumptions." },
+  ],
+  dimensions: [
+    { key: "strategy", name: "Strategic alignment", summary: "How closely learning priorities follow business priorities.",
+      bands: {
+        low: { meaning: "Learning priorities are set mostly by requests and habit, so effort may not follow what the business needs most.", actions: ["List the three business priorities for the year and map each current programme to one of them. Note the programmes that map to none.", "Ask each senior stakeholder one question: what would you want your people to do differently by year end?"] },
+        mid: { meaning: "Some programmes are linked to business goals, but the link is not applied to every request or reviewed regularly.", actions: ["Add one required line to every request form: which business result does this support, and how will we know?", "Hold a short review each quarter with a business leader to reset priorities."] },
+        high: { meaning: "Learning priorities are visibly tied to business goals and reviewed with leaders.", actions: ["Share a one-page view of how learning supports each business goal, so the link stays visible beyond your team."] },
+      } },
+    { key: "needs", name: "Needs analysis and design", summary: "Whether programmes start from a real performance problem and follow sound design.",
+      bands: {
+        low: { meaning: "Programmes are often built because they were requested, without checking whether training is the right fix.", actions: ["Before accepting a request, ask what people do today, what they should do instead, and what stops them. Write the answers down.", "Agree a short intake template and use it for every new request this quarter."] },
+        mid: { meaning: "Needs analysis happens for larger programmes, but not consistently, and design choices are not always tied to the needs found.", actions: ["Set a rule: any programme above a chosen cost or audience size needs a written needs summary before design starts.", "In each design, state which need every module addresses, and drop modules that address none."] },
+        high: { meaning: "Programmes start from analysed needs and the design follows from them.", actions: ["Keep a library of past needs analyses so patterns across teams become visible."] },
+      } },
+    { key: "delivery", name: "Delivery and learner experience", summary: "How well learning is delivered, supported and applied at work.",
+      bands: {
+        low: { meaning: "Delivery is mostly events, with little support before or after, so much of the learning may not reach daily work.", actions: ["Add one manager conversation before and after each programme: what to focus on, and what was applied.", "Choose one programme and add two short follow-up activities in the four weeks after the event."] },
+        mid: { meaning: "Delivery is solid and learners are asked for feedback, but support for applying learning at work is uneven.", actions: ["Give managers a one-page guide for each programme with three things they can do to support application.", "Use feedback to change something visible in the next run, and tell learners what changed."] },
+        high: { meaning: "Learners get support before, during and after programmes and use what they learn.", actions: ["Track which support activities correlate with application, and keep only those that do."] },
+      } },
+    { key: "measure", name: "Measurement and evaluation", summary: "Whether results are measured beyond attendance and satisfaction, and used.",
+      bands: {
+        low: { meaning: "Measurement stops at attendance and satisfaction, so it is hard to show what changed because of learning.", actions: ["For one flagship programme, pick one behaviour and one business measure to track for three months.", "Use the Training ROI tool to build a first estimate and see which data you are missing."] },
+        mid: { meaning: "Learning and some behaviour change are measured, but results are not consistently linked to business outcomes or used to decide.", actions: ["Decide in advance what result would make you expand, change or stop a programme, and review against it.", "Agree one shared business measure per programme with the stakeholder who owns it."] },
+        high: { meaning: "Results are measured through to business outcomes and the data changes decisions.", actions: ["Publish a short annual impact summary so leaders see the return and the lessons."] },
+      } },
+    { key: "capability", name: "Governance, tools and team capability", summary: "The ownership, budget discipline, systems and skills that keep the function running well.",
+      bands: {
+        low: { meaning: "Ownership, budgets and tools are informal, and the team's skills are not planned, which limits how far the function can scale.", actions: ["Write down who decides what: priorities, budget, vendors, and quality. Share it with your stakeholders.", "List the three skills the team most needs for the next year and plan one development action for each."] },
+        mid: { meaning: "Governance and tools exist but are not applied the same way everywhere, and capability building is occasional.", actions: ["Review budget against priorities twice a year, and move spend away from the lowest-value activity.", "Give the team a regular slot to share what they learned from recent projects."] },
+        high: { meaning: "Governance, tools and team skills are clear, consistent and kept up to date.", actions: ["Review your systems and vendors yearly and remove those that no longer earn their cost."] },
+      } },
+  ],
+  items: [
+    it("s1", "strategy", "Our learning priorities are agreed with business leaders each year."),
+    it("s2", "strategy", "I can name the business goals that our main programmes support."),
+    it("s3", "strategy", "Senior leaders regard learning as a partner in reaching their goals."),
+    it("s4", "strategy", "Programmes continue mainly because they have always run.", true),
+    it("n1", "needs", "We check whether training is the right solution before we build it."),
+    it("n2", "needs", "Programmes are designed from an analysis of what people need to do differently."),
+    it("n3", "needs", "We use a consistent process to take in and assess learning requests."),
+    it("n4", "needs", "Most requests are built as asked, without questioning the need.", true),
+    it("d1", "delivery", "Learners get preparation or briefing before a programme starts."),
+    it("d2", "delivery", "Managers know how to support their people after a programme."),
+    it("d3", "delivery", "We use a mix of formats chosen to suit the content and the audience."),
+    it("d4", "delivery", "Once the event ends, we do little to help people apply what they learned.", true),
+    it("m1", "measure", "We measure whether people change what they do at work after a programme."),
+    it("m2", "measure", "We link at least some programmes to a business result."),
+    it("m3", "measure", "Evaluation results change what we do next."),
+    it("m4", "measure", "Our reporting to leaders is mostly attendance and satisfaction scores.", true),
+    it("c1", "capability", "Roles and decision rights in the learning function are clear."),
+    it("c2", "capability", "We review budget against priorities and adjust during the year."),
+    it("c3", "capability", "Our systems give us the data we need to run and report on learning."),
+    it("c4", "capability", "The team has a plan for building its own skills."),
+  ],
+};

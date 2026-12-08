@@ -7,7 +7,9 @@
     "APP_ORIGIN": "https://psyche.virorah.com",
     "AIRTABLE_BASE_ID": "appgZ50t8tF7QdJ1P",
     "CLERK_ISSUER": "https://trusted-dassie-3545.clerk.accounts.dev",
-    "CLERK_JWKS_URL": "https://trusted-dassie-3545.clerk.accounts.dev/.well-known/jwks.json"
-  }
-  // Secrets (set with `wrangler secret put`): AIRTABLE_TOKEN, CLERK_SECRET_KEY, RESEND_API_KEY, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET, DODO_WEBHOOK_SECRET
+    "CLERK_JWKS_URL": "https://trusted-dassie-3545.clerk.accounts.dev/.well-known/jwks.json",
+    "DODO_ENV": "test"
+  },
+  "triggers": { "crons": ["30 3 * * *"] }
+  // Secrets (set with `wrangler secret put`): AIRTABLE_TOKEN, CLERK_SECRET_KEY, RESEND_API_KEY, RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET, DODO_API_KEY, DODO_WEBHOOK_SECRET, DODO_PRODUCTS (JSON: {"essential:annual":"pdt_...", "essential:half_yearly":..., "essential:quarterly":..., "professional:annual":..., "professional:half_yearly":...})
 }

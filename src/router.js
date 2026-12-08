@@ -10,6 +10,7 @@ import * as calc from "./routes/calc.js";
 import * as studio from "./routes/studio.js";
 import * as tiq from "./routes/transferiq.js";
 import * as account from "./routes/account.js";
+import * as billing from "./routes/billing.js";
 import { CALCS } from "./tools/calc/registry.js";
 import { SURVEYS } from "./tools/survey/registry.js";
 
@@ -26,6 +27,15 @@ export async function handle(request, env, deps) {
       if (method !== "POST") return json({ error: "method_not_allowed" }, 405);
       return await clerkWebhook({ request, env, db: deps.db, now: deps.now });
     }
+
+    // Payment gateway webhooks: signature-verified, not login-based. Plan changes happen only here.
+    const nowMs = typeof deps.now === "number" ? deps.now : Date.now();
+    const billDeps = { db: deps.db, now: nowMs, getMeta: (id) => deps.getMetadata(env, id), setMeta: (id, patch) => deps.setMetadata(env, id, patch) };
+    if (path === "/api/webhooks/razorpay" || path === "/api/webhooks/dodo") {
+      if (method !== "POST") return json({ error: "method_not_allowed" }, 405);
+      return await (path.endsWith("razorpay") ? billing.razorpayWebhook : billing.dodoWebhook)({ request, env, deps: billDeps });
+    }
+    if (path === "/api/billing/plans" && method === "GET") return billing.plans({ request, env });
 
     // Public, token-credentialed responder routes (no login).
     const pub = path.match(/^\/api\/respond\/([^/]+)$/);
@@ -54,11 +64,17 @@ export async function handle(request, env, deps) {
     if (!claims) return json({ error: "unauthorized" }, 401);
     const meta = claims.metadata || claims.public_metadata || {};
     const role = ROLES.includes(meta.role) ? meta.role : null;
-    const plan = effectivePlan(meta.plan, role);
+    const plan = effectivePlan(meta.plan, role, meta.plan_until, nowMs);
+    const planUntil = plan !== "free" && Number(meta.plan_until) > 0 ? Number(meta.plan_until) : null;
     const ctx = { db: deps.db, mail: deps.mail, env, url, userId: claims.sub, plan };
     const needs = async () => { const b = await readJson(request); return b; };
 
-    if (path === "/api/me" && method === "GET") return json({ userId: claims.sub, plan, role });
+    if (path === "/api/me" && method === "GET") return json({ userId: claims.sub, plan, role, planUntil });
+    if (path === "/api/billing/checkout" && method === "POST") {
+      const b = await readJson(request);
+      if (b.error) return json({ error: b.error }, 400);
+      return await billing.checkout({ request, env, db: deps.db, userId: claims.sub, plan, role, body: b.value, now: nowMs, fetchImpl: deps.fetchImpl });
+    }
     if (path === "/api/me/role" && method === "PUT") {
       const b = await readJson(request);
       if (b.error || !ROLES.includes(b.value?.role)) return json({ error: "invalid_request" }, 400);

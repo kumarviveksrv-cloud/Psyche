@@ -25,9 +25,16 @@ export function airtable(env, f = fetch) {
   }
   const rec = (r) => ({ id: r.id, fields: r.fields || {} });
   return {
-    async list(table, { where, sort, max = 100 } = {}) {
+    // onDate: { field, date } matches a date field on one calendar day. The date must be YYYY-MM-DD, so nothing else can reach the formula.
+    async list(table, { where, onDate, sort, max = 100 } = {}) {
       const p = new URLSearchParams();
-      if (where && Object.keys(where).length) p.set("filterByFormula", formula(where));
+      const parts = [];
+      if (where && Object.keys(where).length) parts.push(formula(where));
+      if (onDate) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(onDate.date) || !/^[a-z_]+$/.test(onDate.field)) throw new Error("bad_date_filter");
+        parts.push(`DATETIME_FORMAT({${onDate.field}},'YYYY-MM-DD')='${onDate.date}'`);
+      }
+      if (parts.length) p.set("filterByFormula", parts.length === 1 ? parts[0] : `AND(${parts.join(",")})`);
       p.set("pageSize", String(Math.min(max, 100)));
       p.set("maxRecords", String(Math.min(max, 100)));
       (sort || []).forEach((s, i) => { p.set(`sort[${i}][field]`, s.field); p.set(`sort[${i}][direction]`, s.direction || "asc"); });

@@ -51,3 +51,20 @@ export function pulseEmail({ fromName, programme, checkpoint, role, link, days }
 <p style="color:#666;font-size:13px">This request was sent by a Virorah Psyche user, and we have not verified who they are. If it is not expected, ignore this email.</p>`;
   return { subject, text, html };
 }
+
+export function renewalEmail({ plan, endsOn, link }) {
+  const name = plan === "professional" ? "Professional" : "Essential";
+  const subject = `Your Virorah Psyche ${name} plan ends on ${endsOn}`;
+  const text = [
+    `Your Virorah Psyche ${name} plan ends on ${endsOn}.`,
+    ``,
+    `Nothing is charged automatically. To keep your access, renew before that date and the new period is added after your current one: ${link}`,
+    ``,
+    `If you do nothing, your account moves to the free plan on ${endsOn}. Your saved results and data stay with you.`,
+  ].join("\n");
+  const html = `<p>Your Virorah Psyche ${name} plan ends on <strong>${esc(endsOn)}</strong>.</p>
+<p>Nothing is charged automatically. To keep your access, renew before that date and the new period is added after your current one.</p>
+<p><a href="${esc(link)}">Renew my plan</a></p>
+<p style="color:#666;font-size:13px">If you do nothing, your account moves to the free plan on ${esc(endsOn)}. Your saved results and data stay with you.</p>`;
+  return { subject, text, html };
+}

@@ -224,3 +224,12 @@ legend { font: 600 1.1rem var(--sans); padding: 0; margin-bottom: 0.5rem; }
 .choice { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.8rem 1rem; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
 .choice:has(input:checked) { border-color: var(--accent); }
 .choice input { margin-top: 0.35rem; }
+
+/* Pricing */
+.plans { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); align-items: start; }
+.plan { border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.plan h2 { margin: 0; }
+.plan .price { font: 600 1.9rem var(--sans); margin: 0; }
+.plan .per { font-size: 0.95rem; font-weight: 400; color: var(--muted); }
+.cyclebar { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.cycles { border: 0; padding: 0; }

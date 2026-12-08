@@ -20,7 +20,7 @@ export async function dashboard(root) {
 
   const row = (t) => h("section", { class: "row" },
     h("div", {}, h("h2", {}, t.name, " ", allowed(me.plan, t.plan) ? (t.plan === "free" ? chip("Free", "good") : null) : chip(PLAN_LABEL[t.plan], "good")), h("p", { class: "desc" }, t.desc)),
-    allowed(me.plan, t.plan) ? link(t.href, "Open", "btn") : h("p", { class: "small muted" }, "Plans open soon."));
+    allowed(me.plan, t.plan) ? link(t.href, "Open", "btn") : link("/pricing", "See plans", "btn secondary"));
   const groupRows = (g, noHeading) => { const ts = TOOLS.filter((t) => t.group === g); return ts.length ? [...(noHeading ? [] : [h("h2", { class: "group" }, g)]), ...ts.map(row)] : []; };
 
   mount(root, h("div", { class: "stack", style: "--gap:2rem" },
@@ -36,7 +36,7 @@ export async function dashboard(root) {
           h("h2", {}, "The Manager Shadow Map ", paid ? null : chip("Essential plan", "good")),
           h("p", { class: "desc" }, "A diagnostic of eight blind spots that derail good managers. 12 scenarios, about 8 minutes, with a 30, 60 and 90 day development plan."),
           h("p", { class: "sample" }, "Sample result line: “You make your team visible and it shows.”")),
-        paid ? link(shadow ? "/derailment/report" : "/derailment", shadow ? "View your report" : "Start", "btn") : h("p", { class: "small muted" }, "Plans open soon.")),
+        paid ? link(shadow ? "/derailment/report" : "/derailment", shadow ? "View your report" : "Start", "btn") : link("/pricing", "See plans", "btn secondary")),
       ...groupRows("Assess", true),
       ...GROUPS.slice(1).flatMap((g) => groupRows(g)))));
   return "Dashboard";

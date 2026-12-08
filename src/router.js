@@ -1,4 +1,4 @@
-import { hasAccess, TOOL_PLAN } from "./plans.js";
+import { hasAccess, TOOL_PLAN, ROLES, effectivePlan } from "./plans.js";
 import { json, readJson } from "./lib/http.js";
 import * as derailment from "./routes/derailment.js";
 import * as mirror from "./routes/mirror.js";
@@ -52,11 +52,19 @@ export async function handle(request, env, deps) {
 
     const claims = await deps.verify(request, env).catch(() => null);
     if (!claims) return json({ error: "unauthorized" }, 401);
-    const plan = claims.metadata?.plan || claims.public_metadata?.plan || "free";
+    const meta = claims.metadata || claims.public_metadata || {};
+    const role = ROLES.includes(meta.role) ? meta.role : null;
+    const plan = effectivePlan(meta.plan, role);
     const ctx = { db: deps.db, mail: deps.mail, env, url, userId: claims.sub, plan };
     const needs = async () => { const b = await readJson(request); return b; };
 
-    if (path === "/api/me" && method === "GET") return json({ userId: claims.sub, plan });
+    if (path === "/api/me" && method === "GET") return json({ userId: claims.sub, plan, role });
+    if (path === "/api/me/role" && method === "PUT") {
+      const b = await readJson(request);
+      if (b.error || !ROLES.includes(b.value?.role)) return json({ error: "invalid_request" }, 400);
+      try { await deps.setMetadata?.(env, claims.sub, { role: b.value.role }); } catch { return json({ error: "unavailable" }, 502); }
+      return json({ role: b.value.role });
+    }
     if (path === "/api/me/export" && method === "GET") return await account.exportData({ db: deps.db, userId: claims.sub, plan });
     if (path === "/api/me" && method === "DELETE") {
       const b = await readJson(request);

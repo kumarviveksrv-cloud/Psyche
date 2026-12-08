@@ -4,7 +4,7 @@ const plan = qs.get("plan") || "free";
 const out = qs.has("signedout");
 export const mockClerk = {
   user: out ? null : { firstName: "Asha" },
-  session: out ? null : { getToken: async () => `asha|${plan}` },
+  session: out ? null : { getToken: async () => `asha|${plan}|${qs.get("role") || "hr"}` },
   mountSignIn(el) { el.textContent = "Clerk sign-in appears here."; },
   mountSignUp(el) { el.textContent = "Clerk sign-up appears here."; },
   mountUserButton(el) { el.textContent = "Asha"; },

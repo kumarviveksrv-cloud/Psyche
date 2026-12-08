@@ -1,13 +1,14 @@
 import { h, mount } from "./dom.js";
 import { initAnalytics } from "./analytics.js";
 import { initAuth, auth, signedIn } from "./auth.js";
-import { ApiError, explain } from "./api.js";
+import { api, ApiError, explain } from "./api.js";
 import { landing } from "./views/landing.js";
 import { authView } from "./views/auth.js";
 import { dashboard } from "./views/dashboard.js";
 import { mirrorPage, sessionPage } from "./views/mirror.js";
 import { respondPage } from "./views/respond.js";
 import { calcPage } from "./views/calc.js";
+import { welcomePage } from "./views/welcome.js";
 import { accountPage } from "./views/account.js";
 import { studioPage } from "./views/studio.js";
 import { transferiqPage } from "./views/transferiq.js";
@@ -16,12 +17,14 @@ import { surveyPage } from "./views/survey.js";
 import { roiPage } from "./views/roi.js";
 import { derailmentPage, takePage, reportPage } from "./views/derailment.js";
 
+let role; // professional role, loaded once per visit after sign-in
 const main = document.getElementById("main"), header = document.getElementById("site-header");
 const routes = [
   { re: /^\/$/, public: true, run: (m) => (signedIn() ? "/dashboard" : landing(main)) },
   { re: /^\/sign-in$/, public: true, run: () => authView("in")(main) },
   { re: /^\/sign-up$/, public: true, run: () => authView("up")(main) },
-  { re: /^\/account$/, run: () => accountPage(main, navigate) },
+  { re: /^\/welcome$/, noRole: true, run: () => welcomePage(main, navigate, (r) => { role = r; }) },
+  { re: /^\/account$/, noRole: true, run: () => accountPage(main, navigate) },
   { re: /^\/dashboard$/, run: () => dashboard(main) },
   { re: /^\/mirror$/, run: () => mirrorPage(main) },
   { re: /^\/mirror\/session\/([12])$/, run: (m) => sessionPage(main, Number(m[1]), navigate) },
@@ -51,6 +54,11 @@ async function render() {
   const route = routes.find((r) => r.re.test(path));
   if (!route) { mount(main, h("div", { class: "stack" }, h("h1", {}, "Page not found"), h("p", { class: "lede" }, "That address does not exist."), h("a", { href: "/", class: "btn", "data-link": "" }, "Go to the start"))); return; }
   if (!route.public && !signedIn()) return navigate("/sign-in", true);
+  if (route.public) role = undefined;
+  if (!route.public && !route.noRole) {
+    if (role === undefined) { try { role = (await api.get("/api/me")).role; } catch { role = undefined; } }
+    if (role === null) return navigate("/welcome", true);
+  }
   drawHeader(route.bare);
   try {
     const out = await route.run(route.re.exec(path));

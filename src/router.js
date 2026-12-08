@@ -6,6 +6,8 @@ import * as johari from "./routes/johari.js";
 import { clerkWebhook } from "./routes/webhooks.js";
 import * as roi from "./routes/roi.js";
 import * as survey from "./routes/survey.js";
+import * as calc from "./routes/calc.js";
+import { CALCS } from "./tools/calc/registry.js";
 import { SURVEYS } from "./tools/survey/registry.js";
 
 // deps: { verify(request, env) -> claims|null, db, mail(messages) }. Injected so the whole API is testable without network.
@@ -54,6 +56,23 @@ export async function handle(request, env, deps) {
         const b = await needs();
         if (b.error) return json({ error: b.error }, 400);
         return await survey.submit({ ...ctx, def, body: b.value });
+      }
+      return json({ error: "method_not_allowed" }, 405);
+    }
+
+    // Declarative calculators: one set of routes for every definition in tools/calc/registry.js.
+    const cv = path.match(/^\/api\/tools\/calc\/([a-z0-9-]+)\/(info|calculate|runs)(?:\/([0-9a-f-]{36}))?$/);
+    if (cv) {
+      const def = CALCS[cv[1]];
+      if (!def) return json({ error: "not_found" }, 404);
+      if (!hasAccess(plan, TOOL_PLAN[def.key])) return json({ error: "upgrade_required", required: TOOL_PLAN[def.key], name: def.name }, 403);
+      const c = { ...ctx, def };
+      if (cv[2] === "info" && method === "GET") return calc.info(c);
+      if (cv[2] === "runs" && method === "GET") return cv[3] ? await calc.get({ ...c, id: cv[3] }) : await calc.list(c);
+      if ((cv[2] === "calculate" || cv[2] === "runs") && method === "POST" && !cv[3]) {
+        const b = await needs();
+        if (b.error) return json({ error: b.error }, 400);
+        return cv[2] === "calculate" ? calc.calculate({ ...c, body: b.value }) : await calc.save({ ...c, body: b.value });
       }
       return json({ error: "method_not_allowed" }, 405);
     }

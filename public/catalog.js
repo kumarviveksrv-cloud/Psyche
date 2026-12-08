@@ -8,6 +8,10 @@ export const TOOLS = [
   { group: "Assess", href: "/tools/survey/growth-mindset", name: "Growth Mindset Org Audit", plan: "professional", desc: "Compare what an organisation says about learning with what actually happens, area by area." },
   { group: "Assess", href: "/tools/survey/coaching-readiness", name: "Coaching Readiness Assessor", plan: "free", desc: "Check whether a person is ready to get value from coaching, and what to prepare first." },
   { group: "Assess", href: "/tools/survey/ld-maturity", name: "L&D Maturity Diagnostic", plan: "free", desc: "Twenty statements across five areas show how mature your learning function is and which area to strengthen first." },
+  { group: "Plan and design", href: "/tools/calc/tna", name: "Training Needs Analysis", plan: "free", desc: "Rank skill gaps by importance and separate the ones training can fix from the ones it cannot." },
+  { group: "Plan and design", href: "/tools/calc/program", name: "Learning Programme Designer", plan: "free", desc: "Turn a learning goal into a week-by-week blueprint with a 70-20-10 mix and measurement points." },
+  { group: "Plan and design", href: "/tools/calc/content", name: "Content Build Estimator", plan: "free", desc: "Estimate the effort, cost and calendar time to build learning content, with a range and an RFP scope." },
+  { group: "Plan and design", href: "/tools/calc/budget", name: "L&D Budget Optimiser", plan: "free", desc: "Choose which programmes to fund within a fixed budget, and see what you leave out." },
   { group: "Prove", href: "/tools/roi", name: "Training ROI and impact", plan: "free", desc: "Build the business case for a programme. Calculate a Phillips ROI, or switch to a Kirkpatrick evaluation against stakeholder expectations. Export to Excel or PDF." },
 ];
 const ORDER = ["free", "essential", "professional", "team"];

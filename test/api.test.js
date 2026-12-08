@@ -153,3 +153,44 @@ test("plan gating: free gets Mirror, Derailment needs Essential, plan comes from
   assert.equal((await call("POST", "/api/tools/derailment/submit", { user: "free1", body: { plan: "essential" } })).status, 403);
   for (const p of ["essential", "professional", "team"]) assert.equal((await call("GET", "/api/tools/derailment/questions", { user: `x|${p}` })).status, 200);
 });
+
+// ROI calculator routes
+
+const roiInput = () => ({
+  mode: "phillips", program: { name: "Coaching", participants: 10, currency: "INR" },
+  costs: { design: 1000, delivery: 2000, materials: 0, technology: 0, facilities: 0, evaluation: 0, other: 0, participantHours: 2, hourlyCost: 100 },
+  benefits: [{ name: "Fewer errors", annualUnits: 100, unitValue: 100, isolation: 50, confidence: 80 }], intangibles: [],
+});
+
+test("roi: free users can calculate, nothing is stored, bad input is a 400", async () => {
+  const { call, db } = harness();
+  const r = await call("POST", "/api/tools/roi/calculate", { user: "u1|free", body: roiInput() });
+  assert.equal(r.status, 200);
+  const j = await r.json();
+  assert.equal(j.outputs.costs.total, 5000); assert.equal(j.outputs.benefits.totalAdjusted, 4000);
+  assert.equal(db.tables.Calculator_Runs, undefined);
+  assert.equal((await call("POST", "/api/tools/roi/calculate", { user: "u1|free", body: { mode: "phillips" } })).status, 400);
+  assert.equal((await call("POST", "/api/tools/roi/calculate", { body: roiInput() })).status, 401);
+});
+
+test("roi: save recomputes server-side, lists newest first, and runs are private to their owner", async () => {
+  const { call, db } = harness();
+  const s = await call("POST", "/api/tools/roi/runs", { user: "u1|free", body: roiInput() });
+  assert.equal(s.status, 200);
+  const { id } = await s.json();
+  assert.equal(JSON.parse(db.tables.Calculator_Runs[0].fields.outputs_json).costs.total, 5000);
+  assert.equal(db.tables.Calculator_Runs[0].fields.tool, "roi");
+  const l = await (await call("GET", "/api/tools/roi/runs", { user: "u1|free" })).json();
+  assert.equal(l.runs.length, 1); assert.equal(l.runs[0].name, "Coaching"); assert.equal(l.runs[0].id, id);
+  const g = await (await call("GET", `/api/tools/roi/runs/${id}`, { user: "u1|free" })).json();
+  assert.equal(g.inputs.program.name, "Coaching"); assert.equal(g.outputs.net, -1000);
+  assert.equal((await call("GET", `/api/tools/roi/runs/${id}`, { user: "u2|free" })).status, 404);
+  assert.equal((await (await call("GET", "/api/tools/roi/runs", { user: "u2|free" })).json()).runs.length, 0);
+  assert.equal((await call("GET", "/api/tools/roi/runs/not-a-uuid", { user: "u1|free" })).status, 404);
+});
+
+test("roi: saved runs are capped at 50 per user", async () => {
+  const { call, db } = harness();
+  for (let i = 0; i < 50; i++) db.tables.Calculator_Runs = [...(db.tables.Calculator_Runs || []), { id: `r${i}`, fields: { clerk_user_id: "u1", tool: "roi", run_id: `x${i}` } }];
+  assert.equal((await call("POST", "/api/tools/roi/runs", { user: "u1|free", body: roiInput() })).status, 429);
+});

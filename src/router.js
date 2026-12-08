@@ -4,6 +4,7 @@ import * as derailment from "./routes/derailment.js";
 import * as mirror from "./routes/mirror.js";
 import * as johari from "./routes/johari.js";
 import { clerkWebhook } from "./routes/webhooks.js";
+import * as roi from "./routes/roi.js";
 
 // deps: { verify(request, env) -> claims|null, db, mail(messages) }. Injected so the whole API is testable without network.
 export async function handle(request, env, deps) {
@@ -39,7 +40,7 @@ export async function handle(request, env, deps) {
 
     if (path === "/api/me" && method === "GET") return json({ userId: claims.sub, plan });
 
-    const tool = path.match(/^\/api\/tools\/(derailment|mirror)\//)?.[1];
+    const tool = path.match(/^\/api\/tools\/(derailment|mirror|roi)\//)?.[1];
     if (tool && !hasAccess(plan, TOOL_PLAN[tool])) return json({ error: "upgrade_required", required: TOOL_PLAN[tool] }, 403);
 
     const get = (p) => method === "GET" && path === p;
@@ -51,6 +52,15 @@ export async function handle(request, env, deps) {
     if (get("/api/tools/mirror/questions")) return mirror.questions(ctx);
     if (get("/api/tools/mirror/report")) return await mirror.report(ctx);
     if (get("/api/mirror/invites")) return await johari.listInvites(ctx);
+    if (get("/api/tools/roi/runs")) return await roi.list(ctx);
+    const runGet = method === "GET" && path.match(/^\/api\/tools\/roi\/runs\/([0-9a-f-]{36})$/);
+    if (runGet) return await roi.get({ ...ctx, id: runGet[1] });
+
+    if (post("/api/tools/roi/calculate") || post("/api/tools/roi/runs")) {
+      const b = await needs();
+      if (b.error) return json({ error: b.error }, 400);
+      return path.endsWith("/calculate") ? roi.calculate({ body: b.value }) : await roi.save({ ...ctx, body: b.value });
+    }
 
     if (post("/api/tools/derailment/followups") || post("/api/tools/derailment/submit") || sessionPost || post("/api/mirror/invites")) {
       const b = await needs();

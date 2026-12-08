@@ -11,6 +11,10 @@ Errors are `{ "error": "<code>" }`. Server faults return a bare `server_error`; 
 | POST `/api/tools/derailment/followups` | login | `{scenarios}` returns the 4 count items for this person |
 | POST `/api/tools/derailment/submit` | login | `{scenarios, counts}` scores, saves, returns the report |
 | GET `/api/tools/derailment/latest` | login | Latest saved report (rebuilt from stored scores) |
+| POST `/api/tools/roi/calculate` | login (free) | Phillips or Kirkpatrick inputs; returns computed outputs. Stateless, nothing stored |
+| POST `/api/tools/roi/runs` | login (free) | Saves a run (inputs validated, outputs recomputed server-side). Max 50 per person, then 429 `limit_reached` |
+| GET `/api/tools/roi/runs` | login (free) | Saved runs, newest first, with headline result |
+| GET `/api/tools/roi/runs/<id>` | login (free) | One saved run, scoped to the caller; outputs recomputed from stored inputs |
 | GET `/api/tools/mirror/questions?session=1\|2` | login | 8 dimensions, home (1) or work (2) wording |
 | POST `/api/tools/mirror/session/1\|2` | login | `{answers: {dimension: 1..5}}` saves or replaces that session |
 | GET `/api/tools/mirror/report` | login | Gaps, hidden self, blueprint, Johari (after 3 responses) |

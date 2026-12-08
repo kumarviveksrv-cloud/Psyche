@@ -8,8 +8,9 @@ import oneToOne from "./one-to-one.js";
 import questionLibrary from "./question-library.js";
 import heatmap from "./heatmap.js";
 import tracker from "./tracker.js";
+import simulator from "./simulator.js";
 
-export const CALCS = Object.fromEntries([tna, budget, program, content, coachingProgram, lde, oneToOne, questionLibrary, heatmap, tracker].map((c) => [c.key, c]));
+export const CALCS = Object.fromEntries([tna, budget, program, content, coachingProgram, lde, oneToOne, questionLibrary, heatmap, tracker, simulator].map((c) => [c.key, c]));
 
 // Example inputs, so a first-time visitor can see a result in one click.
 export const EXAMPLES = {
@@ -38,4 +39,5 @@ export const EXAMPLES = {
   heatmap: { name: "Sales team", req_self: 3, req_people: 4, req_comm: 4, req_think: 3, req_business: 3, req_collab: 3, req_change: 3, req_tech: 4, people: [
     { who: "Role A", cur_self: 3, cur_people: 2, cur_comm: 3, cur_think: 3, cur_business: 2, cur_collab: 3, cur_change: 3, cur_tech: 4 },
     { who: "Role B", cur_self: 4, cur_people: 3, cur_comm: 4, cur_think: 3, cur_business: 3, cur_collab: 2, cur_change: 2, cur_tech: 3 }] },
+  simulator: { name: "Manager programme, core performers", target: "core", headcount: 750, participation: 40, cost: 1500, view: "both", uplift: 0.4, vpp: 4, attr: 15, attrCut: 10, replace: 50 },
 };

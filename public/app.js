@@ -6,6 +6,7 @@ import { authView } from "./views/auth.js";
 import { dashboard } from "./views/dashboard.js";
 import { mirrorPage, sessionPage } from "./views/mirror.js";
 import { respondPage } from "./views/respond.js";
+import { calcPage } from "./views/calc.js";
 import { surveyPage } from "./views/survey.js";
 import { roiPage } from "./views/roi.js";
 import { derailmentPage, takePage, reportPage } from "./views/derailment.js";
@@ -23,6 +24,7 @@ const routes = [
   { re: /^\/derailment\/report$/, run: () => reportPage(main) },
   { re: /^\/tools\/roi$/, run: () => roiPage(main, navigate) },
   { re: /^\/tools\/survey\/([a-z0-9-]+)(?:\/(take|report))?$/, run: (m) => surveyPage(main, navigate, m[1], m[2]) },
+  { re: /^\/tools\/calc\/([a-z0-9-]+)$/, run: (m) => calcPage(main, navigate, m[1]) },
   { re: /^\/respond\/([A-Za-z0-9_-]+)$/, public: true, bare: true, run: (m) => respondPage(main, m[1]) },
 ];
 

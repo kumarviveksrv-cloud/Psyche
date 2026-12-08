@@ -19,6 +19,13 @@ Errors are `{ "error": "<code>" }`. Server faults return a bare `server_error`; 
 | POST `/api/tools/survey/<tool>/submit` | login (plan per tool) | `{answers, context?}` all items required; scores, saves, returns the report. Max 20 sittings per tool |
 | GET `/api/tools/survey/<tool>/latest` | login (plan per tool) | Latest report, rebuilt from stored scores |
 
+| GET `/api/tools/calc/<tool>/info` | login (plan per tool) | Form schema, intro and example for a calculator |
+| POST `/api/tools/calc/<tool>/calculate` | login (plan per tool) | Validates against the schema and returns display blocks. Stateless |
+| POST `/api/tools/calc/<tool>/runs` | login (plan per tool) | Saves a run (max 50 per tool, then 429 `limit_reached`) |
+| GET `/api/tools/calc/<tool>/runs` and `/runs/<id>` | login (plan per tool) | Saved runs, scoped to the caller; outputs recomputed from stored inputs |
+
+Calculators are data too: add a file in `src/tools/calc/` (form schema plus `compute` returning display blocks), register it, map its plan and add a catalog row. Tools: tna, budget, program, content.
+
 Questionnaire tools are data: add a file in `src/tools/survey/defs/`, register it in `registry.js`, map its stored key and plan, and add a row to `public/catalog.js`. Tools: ld-maturity, psych-safety, change-readiness, growth-mindset, team-dynamics, coaching-readiness.
 | GET `/api/tools/mirror/questions?session=1\|2` | login | 8 dimensions, home (1) or work (2) wording |
 | POST `/api/tools/mirror/session/1\|2` | login | `{answers: {dimension: 1..5}}` saves or replaces that session |

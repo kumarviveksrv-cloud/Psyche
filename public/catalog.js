@@ -26,6 +26,7 @@ export const TOOLS = [
   { group: "Prove", href: "/tools/calc/tracker", name: "Coaching Outcome Tracker", plan: "professional", desc: "Track coaching goals from the person, their manager and the coach at the start, week 6 and week 12." },
   { group: "Assess", href: "/tools/calc/heatmap", name: "Skills Gap Heatmap", plan: "professional", desc: "See where your team's skills fall short across eight clusters, with a heatmap by person and cluster." },
   { group: "Prove", href: "/tools/calc/simulator", name: "Learning Impact Simulator", plan: "professional", desc: "Test the value and cost of a programme on a reference workforce with your own assumptions, in money and in nine-box movement." },
+  { group: "Prove", href: "/tools/transferiq", name: "TransferIQ pulses", plan: "professional", desc: "Check 30, 60 and 90 days after a programme whether participants and their managers are using what was learned. Results shown for groups of five or more." },
   { group: "Prove", href: "/tools/roi", name: "Training ROI and impact", plan: "free", desc: "Build the business case for a programme. Calculate a Phillips ROI, or switch to a Kirkpatrick evaluation against stakeholder expectations. Export to Excel or PDF." },
 ];
 const ORDER = ["free", "essential", "professional", "team"];

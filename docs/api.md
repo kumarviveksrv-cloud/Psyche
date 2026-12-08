@@ -19,6 +19,11 @@ Errors are `{ "error": "<code>" }`. Server faults return a bare `server_error`; 
 | POST `/api/tools/survey/<tool>/submit` | login (plan per tool) | `{answers, context?}` all items required; scores, saves, returns the report. Max 20 sittings per tool |
 | GET `/api/tools/survey/<tool>/latest` | login (plan per tool) | Latest report, rebuilt from stored scores |
 
+| GET/POST `/api/tools/transferiq/programs` | login (Professional) | List or add a follow-up programme (max 20) |
+| GET `/api/tools/transferiq/programs/<id>` | login (Professional) | Programme with sent and reply counts per check-in |
+| POST `/api/tools/transferiq/programs/<id>/send` | login (Professional) | Emails one-time links to participants and their managers for a 30, 60 or 90 day check-in (max 50 people) |
+| GET `/api/tools/transferiq/programs/<id>/results` | login (Professional) | Aggregates by check-in and role. Groups under 5 replies are withheld |
+| GET/POST `/api/pulse/<token>` | public, token | Responder form and submit. Responses store no name, email or token |
 | GET `/api/tools/studio` | login (Professional) | The eight Self-Coaching Studio modules and the caller's saved answers |
 | PUT `/api/tools/studio/<m1..m8>` | login (Professional) | Saves the caller's answers for one module (one Coaching_Progress record per module, upserted) |
 | GET `/api/tools/calc/<tool>/info` | login (plan per tool) | Form schema, intro and example for a calculator |

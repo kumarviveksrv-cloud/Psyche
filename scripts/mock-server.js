@@ -10,7 +10,8 @@ import { fakeDb } from "../test/helpers.js";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public");
 const db = fakeDb(); const outbox = [];
 const env = { APP_ORIGIN: "http://localhost:8787" };
-const verify = async (req) => { const a = req.headers.get("authorization") || ""; if (!a.startsWith("Bearer ")) return null; const [sub, plan] = a.slice(7).split("|"); return { sub, metadata: plan ? { plan } : {} }; };
+const verify = async (req) => { const a = req.headers.get("authorization") || ""; if (!a.startsWith("Bearer ")) return null; const [sub, plan, r0] = a.slice(7).split("|"); return { sub, metadata: { ...(plan ? { plan } : {}), ...((roles[sub] ?? (r0 === "unset" ? undefined : r0 || "hr")) ? { role: roles[sub] ?? (r0 || "hr") } : {}) } }; };
+const roles = {}; const setMetadata = async (_e, sub, patch) => { if ("role" in patch) roles[sub] = patch.role; };
 const mail = async (m) => { outbox.push(...m); };
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml" };
 
@@ -21,7 +22,7 @@ http.createServer(async (req, res) => {
   if (url.pathname.startsWith("/api/")) {
     const chunks = []; for await (const c of req) chunks.push(c);
     const body = chunks.length ? Buffer.concat(chunks) : undefined;
-    const r = await handle(new Request(url, { method: req.method, headers: req.headers, body: ["GET", "HEAD"].includes(req.method) ? undefined : body }), env, { verify, db, mail });
+    const r = await handle(new Request(url, { method: req.method, headers: req.headers, body: ["GET", "HEAD"].includes(req.method) ? undefined : body }), env, { verify, db, mail, setMetadata });
     res.statusCode = r.status; r.headers.forEach((v, k) => res.setHeader(k, v)); return res.end(await r.text());
   }
   let file = path.join(root, url.pathname);

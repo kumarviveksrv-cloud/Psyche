@@ -1,6 +1,9 @@
 // Plan hierarchy. Plan is read server-side from Clerk public metadata, never trusted from the browser.
 export const PLANS = ["free", "essential", "professional", "team"];
 // Fails closed: a tool with no known plan is open to nobody.
+// Self-declared professional role, asked once after sign-up. It is a filter, not security: "other" is limited to free tools.
+export const ROLES = ["hr", "coach", "other"];
+export const effectivePlan = (plan, role) => (role === "other" ? "free" : plan || "free");
 export const hasAccess = (userPlan, required) => PLANS.includes(required) && PLANS.indexOf(userPlan || "free") >= PLANS.indexOf(required);
 
 // Minimum plan per tool. Free users get Mirror; Derailment starts at Essential. Change here to move a tool behind a paywall.

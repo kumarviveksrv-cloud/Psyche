@@ -1,7 +1,7 @@
 import { h, mount } from "../dom.js";
 import { api, explain, ApiError } from "../api.js";
 import { getToken, auth } from "../auth.js";
-import { notice } from "../components.js";
+import { notice, link } from "../components.js";
 
 async function download(msg) {
   try {
@@ -35,6 +35,9 @@ export async function accountPage(main, navigate) {
   mount(main, h("div", { class: "stack", style: "--gap:1.5rem" },
     h("h1", {}, "Your account and data"),
     h("p", { class: "lede" }, "You control what Psyche holds about you."),
+    h("section", { class: "stack" }, h("h2", {}, "Your role"),
+      h("p", { class: "read" }, "Psyche is built for HR, L&D and coaching professionals. Your answer decides which tools you can use."),
+      h("div", { class: "actions" }, link("/welcome", "Change my role", "btn secondary"))),
     h("section", { class: "stack" }, h("h2", {}, "Download my data"),
       h("p", { class: "read" }, "A JSON file with your profile, assessment results, saved calculator runs, Studio answers, programmes and invites you sent. Secret invite links are never included."),
       h("div", { class: "actions" }, h("button", { type: "button", class: "btn secondary", onclick: () => download(out) }, "Download my data")), out),

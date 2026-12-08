@@ -25,8 +25,8 @@ function demo() {
 export function landing(root) {
   mount(root,
     h("div", { class: "stack", style: "--gap:1.5rem" },
-      h("h1", { class: "read" }, "Diagnostic tools for the people who develop people."),
-      h("p", { class: "lede" }, "Virorah Psyche gives L&D professionals structured instruments to open development conversations with managers and leaders. Every report is built from reviewed, rules-based content, and no AI writes it."),
+      h("h1", { class: "read" }, "Diagnostic tools for HR and L&D professionals."),
+      h("p", { class: "lede" }, "Virorah Psyche is built only for HR, L&D and coaching professionals. It gives them structured instruments to open development conversations with managers and leaders. Every report is built from reviewed, rules-based content, and no AI writes it."),
       h("ul", { class: "points" }, h("li", {}, h("strong", {}, "Mirror"), " compares how a leader behaves at home and at work, then adds how colleagues see them."), h("li", {}, h("strong", {}, "The Manager Shadow Map"), " is a 12-scenario diagnostic of eight blind spots that derail managers, with a 30, 60 and 90 day plan.")),
       h("div", { class: "actions" }, link("/sign-up", "Create a free account", "btn"), link("/sign-in", "Sign in", "btn secondary"))),
     demo());

@@ -42,7 +42,7 @@ function startView(done) {
     link(`/mirror/session/${n}`, done[n] ? "Retake" : "Start", `btn${done[n] ? " secondary" : ""}`));
   return h("div", { class: "stack", style: "--gap:2rem" },
     h("h1", {}, "Mirror"),
-    h("p", { class: "lede" }, "Mirror measures the gap between how you behave at home and at work. Each session is 8 questions and takes about 4 minutes. The report unlocks when both are done, and you can then add colleague views."),
+    h("p", { class: "lede" }, "Mirror is the self-awareness instrument for HR and L&D professionals. It measures the gap between how you behave at home and at work. Each session is 8 questions and takes about 4 minutes. The report unlocks when both are done, and you can then add colleague views."),
     h("div", { class: "rows" }, row(1, "At home", "How you are with the people closest to you."), row(2, "At work", "How you are with colleagues and in meetings.")));
 }
 

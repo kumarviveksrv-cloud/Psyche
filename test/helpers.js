@@ -21,7 +21,7 @@ export function fakeDb() {
 export function harness() {
   const db = fakeDb(); const sent = [];
   const env = { APP_ORIGIN: "https://psyche.test" };
-  const verify = async (req) => { const a = req.headers.get("authorization") || ""; if (!a.startsWith("Bearer ")) return null; const [sub, plan] = a.slice(7).split("|"); return { sub, metadata: plan ? { plan } : {} }; };
+  const verify = async (req) => { const a = req.headers.get("authorization") || ""; if (!a.startsWith("Bearer ")) return null; const [sub, plan, role] = a.slice(7).split("|"); return { sub, metadata: { ...(plan ? { plan } : {}), ...(role ? { role } : {}) } }; };
   const mail = async (m) => { if (harness.failMail) throw new Error("email_500"); sent.push(...m); };
   const call = (method, path, { user, body } = {}) =>
     handle(new Request(`https://psyche.test${path}`, { method, headers: user ? { authorization: `Bearer ${user}` } : {}, body: body === undefined ? undefined : JSON.stringify(body) }), env, { verify, db, mail });

@@ -4,3 +4,11 @@ export async function deleteClerkUser(env, userId, f = fetch) {
   const res = await f(`https://api.clerk.com/v1/users/${encodeURIComponent(userId)}`, { method: "DELETE", headers: { authorization: `Bearer ${env.CLERK_SECRET_KEY}` } });
   if (!res.ok && res.status !== 404) throw new Error(`clerk_${res.status}`);
 }
+
+// Merges keys into the user's public metadata (which the session token carries as `metadata`).
+export async function setPublicMetadata(env, userId, patch, f = fetch) {
+  if (!env.CLERK_SECRET_KEY) throw new Error("clerk_not_configured");
+  const res = await f(`https://api.clerk.com/v1/users/${encodeURIComponent(userId)}/metadata`, {
+    method: "PATCH", headers: { authorization: `Bearer ${env.CLERK_SECRET_KEY}`, "content-type": "application/json" }, body: JSON.stringify({ public_metadata: patch }) });
+  if (!res.ok) throw new Error(`clerk_${res.status}`);
+}

@@ -9,11 +9,11 @@ export default {
   tagline: "Plan a coaching one-to-one: an agenda with timings and questions to ask at each stage.",
   intro: "Choose the theme and the length. You get an agenda that follows the GROW model, with timings and questions for each stage, and a reminder of coaching habits.",
   form: { sections: [{ title: "The conversation", fields: [
-    { key: "name", label: "Who is it with? (a first name or role)", type: "text", len: 40 },
-    { key: "theme", label: "What is the main theme?", type: "select", options: THEMES, required: true },
+    { key: "name", label: "Who it is with (first name or role)", type: "text", len: 40 },
+    { key: "theme", label: "Main theme", type: "select", options: THEMES, required: true },
     { key: "minutes", label: "Length", type: "select", options: MINUTES, default: 45 },
     { key: "first", label: "This is our first coaching conversation", type: "check" },
-    { key: "topic", label: "What do they want to talk about? (optional)", type: "area", len: 200 },
+    { key: "topic", label: "What they want to talk about (optional)", type: "area", len: 200 },
   ] }] },
   compute(inp) {
     const t = THEMES.find((x) => x.v === inp.theme), m = inp.minutes, mins = (k) => Math.max(2, Math.round(m * SHARE[k]));

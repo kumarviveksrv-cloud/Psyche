@@ -6,8 +6,10 @@ import coachingProgram from "./coaching-program.js";
 import lde from "./lde-builder.js";
 import oneToOne from "./one-to-one.js";
 import questionLibrary from "./question-library.js";
+import heatmap from "./heatmap.js";
+import tracker from "./tracker.js";
 
-export const CALCS = Object.fromEntries([tna, budget, program, content, coachingProgram, lde, oneToOne, questionLibrary].map((c) => [c.key, c]));
+export const CALCS = Object.fromEntries([tna, budget, program, content, coachingProgram, lde, oneToOne, questionLibrary, heatmap, tracker].map((c) => [c.key, c]));
 
 // Example inputs, so a first-time visitor can see a result in one click.
 export const EXAMPLES = {
@@ -30,4 +32,10 @@ export const EXAMPLES = {
   "lde-builder": { name: "Leadership accelerator", type: "mdp", people: 25, outcome: "Managers who coach rather than tell.", hours: 8 },
   "one-to-one": { name: "Priya", theme: "performance", minutes: 45, first: false, topic: "Her team is missing deadlines." },
   "question-library": { theme: "all", stage: "all" },
+  tracker: { name: "Asha, first-time manager", goals: [
+    { goal: "Hold useful weekly one-to-ones", self_s: 3, mgr_s: 2, coach_s: 3, self_w6: 5, mgr_w6: 4, coach_w6: 5, self_w12: 0, mgr_w12: 0, coach_w12: 0 },
+    { goal: "Give clear feedback", self_s: 4, mgr_s: 2, coach_s: 3, self_w6: 5, mgr_w6: 3, coach_w6: 4, self_w12: 0, mgr_w12: 0, coach_w12: 0 }] },
+  heatmap: { name: "Sales team", req_self: 3, req_people: 4, req_comm: 4, req_think: 3, req_business: 3, req_collab: 3, req_change: 3, req_tech: 4, people: [
+    { who: "Role A", cur_self: 3, cur_people: 2, cur_comm: 3, cur_think: 3, cur_business: 2, cur_collab: 3, cur_change: 3, cur_tech: 4 },
+    { who: "Role B", cur_self: 4, cur_people: 3, cur_comm: 4, cur_think: 3, cur_business: 3, cur_collab: 2, cur_change: 2, cur_tech: 3 }] },
 };

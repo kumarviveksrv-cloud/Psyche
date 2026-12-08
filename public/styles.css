@@ -201,3 +201,15 @@ input[type=text]:focus-visible, select:focus-visible, textarea:focus-visible { o
 .fld.check { align-self: end; }
 .checkrow { display: flex; gap: 0.6rem; align-items: center; cursor: pointer; }
 .checkrow input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+
+/* Heatmap block */
+.hm-wrap { overflow-x: auto; }
+.hm th, .hm td { text-align: center; }
+.hm tbody th { text-align: left; font-weight: 600; }
+.hm-cell { font-variant-numeric: tabular-nums; color: #1b1b24; font-weight: 600; }
+.hm-0 { background: #e8f3ec; }
+.hm-1 { background: #fff3c7; }
+.hm-2 { background: #ffd9a8; }
+.hm-3 { background: #ffb7a0; }
+.hm-4 { background: #f08a7e; }
+@media print { .hm-cell { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }

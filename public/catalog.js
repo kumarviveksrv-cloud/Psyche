@@ -22,6 +22,9 @@ export const TOOLS = [
   { group: "Plan and design", href: "/tools/calc/lde-builder", name: "Leadership Programme Builder", plan: "professional", desc: "Build a first-time manager, management, leadership or individual development programme from a template." },
   { group: "Plan and design", href: "/tools/calc/one-to-one", name: "One-to-One Builder", plan: "professional", desc: "Plan a coaching conversation with timings and questions for each stage." },
   { group: "Plan and design", href: "/tools/calc/question-library", name: "Coaching Question Library", plan: "professional", desc: "Open coaching questions by GROW stage and theme." },
+  { group: "Assess", href: "/tools/studio", name: "Self-Coaching Studio", plan: "professional", desc: "Eight reflection modules that build your own Personal Leadership Blueprint. Your answers stay yours and nothing is generated." },
+  { group: "Prove", href: "/tools/calc/tracker", name: "Coaching Outcome Tracker", plan: "professional", desc: "Track coaching goals from the person, their manager and the coach at the start, week 6 and week 12." },
+  { group: "Assess", href: "/tools/calc/heatmap", name: "Skills Gap Heatmap", plan: "professional", desc: "See where your team's skills fall short across eight clusters, with a heatmap by person and cluster." },
   { group: "Prove", href: "/tools/roi", name: "Training ROI and impact", plan: "free", desc: "Build the business case for a programme. Calculate a Phillips ROI, or switch to a Kirkpatrick evaluation against stakeholder expectations. Export to Excel or PDF." },
 ];
 const ORDER = ["free", "essential", "professional", "team"];

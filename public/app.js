@@ -17,6 +17,8 @@ import { pulsePage } from "./views/pulse.js";
 import { surveyPage } from "./views/survey.js";
 import { roiPage } from "./views/roi.js";
 import { derailmentPage, takePage, reportPage } from "./views/derailment.js";
+import { derailmentPreviewPage, roiPreviewPage } from "./views/teasers.js";
+import { allowed } from "./catalog.js";
 
 let role; // professional role, loaded once per visit after sign-in
 const main = document.getElementById("main"), header = document.getElementById("site-header");
@@ -34,7 +36,9 @@ const routes = [
   { re: /^\/derailment$/, run: () => derailmentPage(main) },
   { re: /^\/derailment\/take$/, run: () => takePage(main, navigate) },
   { re: /^\/derailment\/report$/, run: () => reportPage(main) },
-  { re: /^\/tools\/roi$/, run: () => roiPage(main, navigate) },
+  { re: /^\/derailment\/preview$/, run: () => derailmentPreviewPage(main) },
+  { re: /^\/tools\/roi\/preview$/, run: () => roiPreviewPage(main) },
+  { re: /^\/tools\/roi$/, run: async () => { const me = await api.get("/api/me"); return allowed(me.plan, "essential") ? roiPage(main, navigate) : "/tools/roi/preview"; } },
   { re: /^\/tools\/survey\/([a-z0-9-]+)(?:\/(take|report))?$/, run: (m) => surveyPage(main, navigate, m[1], m[2]) },
   { re: /^\/tools\/studio(?:\/(m[1-8]|blueprint))?$/, run: (m) => studioPage(main, navigate, m[1]) },
   { re: /^\/tools\/transferiq(?:\/([0-9a-f-]{36}))?$/, run: (m) => transferiqPage(main, navigate, m[1]) },

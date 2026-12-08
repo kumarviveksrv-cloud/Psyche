@@ -26,6 +26,21 @@ export function scenarioAnswers(s) {
   return out;
 }
 
+// Free teaser: the first TEASER_COUNT scenarios only.
+export const TEASER_COUNT = 6;
+export function teaserAnswers(s) {
+  const part = SCENARIOS.slice(0, TEASER_COUNT);
+  if (!isObj(s) || Object.keys(s).length !== part.length) return null;
+  const out = {};
+  for (const sc of part) {
+    const a = s[sc.id];
+    const ids = sc.options.map((o) => o.id);
+    if (!isObj(a) || !ids.includes(a.most) || !ids.includes(a.least) || a.most === a.least) return null;
+    out[sc.id] = { most: a.most, least: a.least };
+  }
+  return out;
+}
+
 // Full sitting: valid scenarios plus counts for exactly this person's 4 follow-up items, each 0..3.
 export function derailmentAnswers(body) {
   if (!isObj(body) || !isObj(body.counts)) return null;

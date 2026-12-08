@@ -14,6 +14,20 @@ export function calculate({ body }) {
 }
 
 // Saves only what the person chose to save. Outputs are recomputed on the server; nothing computed by the browser is trusted.
+// Free preview: one benefit and one total cost in, headline only out. Nothing is stored; detail, saving and export need a plan.
+export function preview({ body }) {
+  const b = body || {};
+  const v = validate({
+    mode: "phillips",
+    program: { name: b.name || "Programme", participants: b.participants, currency: b.currency },
+    costs: { other: b.totalCost },
+    benefits: [{ name: "Benefit", annualUnits: b.annualUnits, unitValue: b.unitValue, isolation: b.isolation, confidence: b.confidence }],
+  });
+  if (v.error) return json({ error: v.error }, 400);
+  const o = compute(v.value);
+  return json({ currency: o.currency, roiPct: o.roiPct, net: o.net, bcr: o.bcr, verdict: o.verdict });
+}
+
 export async function save({ db, userId, body }) {
   const v = validate(body);
   if (v.error) return json({ error: v.error }, 400);

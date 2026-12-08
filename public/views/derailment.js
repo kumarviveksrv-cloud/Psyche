@@ -9,8 +9,8 @@ function gate() {
   return h("div", { class: "stack" },
     h("h1", {}, "The Manager Shadow Map"),
     h("p", { class: "lede" }, "A diagnostic of eight blind spots that derail good managers, with a 30, 60 and 90 day development plan. It is part of the Essential plan."),
-    h("p", { class: "muted" }, "Plans open soon."),
-    h("div", { class: "actions" }, link("/dashboard", "Back to dashboard", "btn secondary")));
+    h("p", { class: "muted" }, "Try 6 of the 12 scenarios first, free, to see which blind spot your answers lean towards."),
+    h("div", { class: "actions" }, link("/derailment/preview", "Try a preview", "btn"), link("/pricing", "See plans", "btn secondary"), link("/dashboard", "Back to dashboard", "btn secondary")));
 }
 
 function intro(prev) {
@@ -28,7 +28,7 @@ function intro(prev) {
 }
 
 // One scenario per screen. Most and least must be different options.
-function scenarioStep(s, n, total, saved, onNext, onBack) {
+export function scenarioStep(s, n, total, saved, onNext, onBack) {
   const pick = { most: saved?.most || null, least: saved?.least || null };
   const next = h("button", { type: "button", class: "btn", disabled: true }, n === total ? "Continue" : "Next");
   const back = n > 1 ? h("button", { type: "button", class: "btn secondary" }, "Back") : null;

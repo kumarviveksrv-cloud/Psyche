@@ -54,3 +54,12 @@ export function buildReport(scores) {
       : null,
   };
 }
+
+// Free teaser: the top pattern from a partial set of scenarios. Names one pattern only; no scores, plan or script.
+export function teaserLean(partial = {}) {
+  const net = Object.fromEntries(ARCHETYPES.map((a) => [a, 0]));
+  for (const ans of Object.values(partial)) { net[optionArchetype[ans.most]] += 1; net[optionArchetype[ans.least]] -= 1; }
+  const ranked = [...ARCHETYPES].sort((a, b) => net[b] - net[a] || ARCHETYPES.indexOf(a) - ARCHETYPES.indexOf(b));
+  const top = ranked[0];
+  return { key: top, name: CONTENT[top]?.name || top, clear: net[top] > net[ranked[1]] };
+}

@@ -147,6 +147,11 @@ export async function handle(request, env, deps) {
       return json({ error: "method_not_allowed" }, 405);
     }
 
+    // Free teasers: open to every signed-in plan, stateless, headline results only.
+    if (method === "GET" && path === "/api/tools/derailment/teaser/questions") return derailment.teaserQuestions();
+    if (method === "POST" && path === "/api/tools/derailment/teaser") { const b = await needs(); return b.error ? json({ error: b.error }, 400) : derailment.teaser({ body: b.value }); }
+    if (method === "POST" && path === "/api/tools/roi/preview") { const b = await needs(); return b.error ? json({ error: b.error }, 400) : roi.preview({ body: b.value }); }
+
     const tool = path.match(/^\/api\/tools\/(derailment|mirror|roi)\//)?.[1];
     if (tool && !hasAccess(plan, TOOL_PLAN[tool])) return json({ error: "upgrade_required", required: TOOL_PLAN[tool] }, 403);
 

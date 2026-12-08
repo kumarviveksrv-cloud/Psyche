@@ -2,12 +2,15 @@ import { h, mount } from "../dom.js";
 import { api } from "../api.js";
 import { auth } from "../auth.js";
 import { link, chip } from "../components.js";
+import { ApiError } from "../api.js";
 
 export async function dashboard(root) {
   mount(root, h("p", { class: "muted" }, "Loading..."));
   const [me, rep] = await Promise.all([api.get("/api/me"), api.get("/api/tools/mirror/report")]);
   const name = auth().user?.firstName;
   const paid = ["essential", "professional", "team"].includes(me.plan);
+  let shadow = false;
+  if (paid) { try { await api.get("/api/tools/derailment/latest"); shadow = true; } catch (e) { if (!(e instanceof ApiError) || e.status !== 404) throw e; } }
   const done = rep.status === "ready" ? { 1: true, 2: true } : rep.done;
   const next = !done[1] ? 1 : !done[2] ? 2 : 0;
 
@@ -24,10 +27,10 @@ export async function dashboard(root) {
         mirrorAction),
       h("section", { class: "row" },
         h("div", {},
-          h("h2", {}, "The Manager Shadow Map ", chip(paid ? "Opening soon" : "Essential plan", paid ? "" : "good")),
+          h("h2", {}, "The Manager Shadow Map ", paid ? null : chip("Essential plan", "good")),
           h("p", { class: "desc" }, "A diagnostic of eight blind spots that derail good managers. 12 scenarios, about 8 minutes, with a 30, 60 and 90 day development plan."),
           h("p", { class: "sample" }, "Sample result line: “You make your team visible and it shows.”")),
-        h("p", { class: "small muted" }, paid ? "Your plan includes it." : "Plans open soon.")),
+        paid ? link(shadow ? "/derailment/report" : "/derailment", shadow ? "View your report" : "Start", "btn") : h("p", { class: "small muted" }, "Plans open soon.")),
       h("h2", { class: "group" }, "In development"),
       h("section", { class: "row quiet" }, h("div", {}, h("h2", {}, "More diagnostics and planning tools"), h("p", { class: "desc" }, "Psychological safety, emotional intelligence, team dynamics and change readiness diagnostics, plus L&D planning tools such as needs analysis and ROI calculators.")), h("span", {})))));
   return "Dashboard";

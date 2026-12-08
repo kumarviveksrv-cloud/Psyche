@@ -13,3 +13,8 @@ test("every tool has an explicit plan", async () => {
   const { SURVEYS } = await import("../src/tools/survey/registry.js");
   for (const k of [...Object.keys(CALCS), ...Object.keys(SURVEYS), "studio", "transferiq"]) assert.ok(["free", "essential", "professional", "team"].includes(TOOL_PLAN[k]), `${k} has no plan`);
 });
+test("an unknown or missing required plan denies access", () => {
+  assert.equal(hasAccess("team", undefined), false);
+  assert.equal(hasAccess("team", "nonsense"), false);
+  assert.equal(hasAccess("free", "free"), true);
+});

@@ -31,7 +31,11 @@ export async function dashboard(root) {
           h("p", { class: "desc" }, "A diagnostic of eight blind spots that derail good managers. 12 scenarios, about 8 minutes, with a 30, 60 and 90 day development plan."),
           h("p", { class: "sample" }, "Sample result line: “You make your team visible and it shows.”")),
         paid ? link(shadow ? "/derailment/report" : "/derailment", shadow ? "View your report" : "Start", "btn") : h("p", { class: "small muted" }, "Plans open soon.")),
+      h("h2", { class: "group" }, "Prove"),
+      h("section", { class: "row" },
+        h("div", {}, h("h2", {}, "Training ROI and impact ", chip("Free", "good")), h("p", { class: "desc" }, "Build the business case for a programme. Calculate a Phillips ROI, or switch to a Kirkpatrick evaluation against stakeholder expectations. Export to Excel or PDF.")),
+        link("/tools/roi", "Open calculator", "btn")),
       h("h2", { class: "group" }, "In development"),
-      h("section", { class: "row quiet" }, h("div", {}, h("h2", {}, "More diagnostics and planning tools"), h("p", { class: "desc" }, "Psychological safety, emotional intelligence, team dynamics and change readiness diagnostics, plus L&D planning tools such as needs analysis and ROI calculators.")), h("span", {})))));
+      h("section", { class: "row quiet" }, h("div", {}, h("h2", {}, "More diagnostics and planning tools"), h("p", { class: "desc" }, "Psychological safety, emotional intelligence, team dynamics and change readiness diagnostics, plus L&D planning tools such as needs analysis and budget calculators.")), h("span", {})))));
   return "Dashboard";
 }

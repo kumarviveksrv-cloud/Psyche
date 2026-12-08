@@ -38,9 +38,7 @@ export async function dashboard(root) {
           h("p", { class: "sample" }, "Sample result line: “You make your team visible and it shows.”")),
         paid ? link(shadow ? "/derailment/report" : "/derailment", shadow ? "View your report" : "Start", "btn") : h("p", { class: "small muted" }, "Plans open soon.")),
       ...groupRows("Assess", true),
-      ...GROUPS.slice(1).flatMap((g) => groupRows(g)),
-      h("h2", { class: "group" }, "In development"),
-      h("section", { class: "row quiet" }, h("div", {}, h("h2", {}, "More diagnostics and planning tools"), h("p", { class: "desc" }, "Learning impact simulator.")), h("span", {})))));
+      ...GROUPS.slice(1).flatMap((g) => groupRows(g)))));
   return "Dashboard";
 }
 

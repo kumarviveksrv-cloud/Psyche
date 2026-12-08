@@ -140,3 +140,26 @@ test("Tracker: change from start to latest, and divergence flagged", () => {
   assert.match(t.rows[0][5], /disagree/); assert.match(t.rows[1][5], /next checkpoint/);
   assert.ok(o.blocks.some((b) => b.type === "callout" && b.tone === "warn"));
 });
+
+test("Simulator: money and nine-box views follow the assumptions", () => {
+  const base = { name: "S", target: "all", headcount: 750, participation: 100, cost: 1000, view: "both", uplift: 1, vpp: 5, attr: 0, attrCut: 0, replace: 0 };
+  const o = run("simulator", base);
+  const h1 = block(o, "headline");
+  assert.match(h1.label, /Net value/);
+  const rows = block(o, "table", "Where the value comes from (likely case)").rows;
+  assert.equal(rows[2][1].n, -750000); // 750 people x 1000
+  assert.ok(rows[0][1].n > 0 && rows[1][1].n === 0);
+  const nb = o.blocks.find((b) => b.type === "table" && b.title === "Rating movement across the workforce");
+  const sum = (i) => nb.rows.reduce((s, r) => s + r[i].n, 0);
+  assert.equal(sum(2), 750); assert.equal(sum(3), 750); // nobody created or lost
+  const highAfter = o.blocks.find((b) => b.type === "headline" && /High performers/.test(b.label)).value;
+  assert.equal(highAfter, "285 to 573"); // 4s and 5s end at 5; every 3 becomes a 4
+  assert.equal(run("simulator", { ...base, view: "money" }).blocks.some((b) => b.title === "Rating movement across the workforce"), false);
+  assert.equal(run("simulator", { ...base, view: "nine" }).blocks.some((b) => b.title === "Where the value comes from (likely case)"), false);
+});
+test("Simulator: zero improvement gives zero rating movement and break-even above zero", () => {
+  const o = run("simulator", { name: "S", target: "core", headcount: 750, participation: 40, cost: 1500, view: "both", uplift: 0, vpp: 4, attr: 15, attrCut: 10, replace: 50 });
+  const nb = o.blocks.find((b) => b.type === "table" && b.title === "Rating movement across the workforce");
+  assert.ok(nb.rows.every((r) => r[4].n === 0));
+  assert.ok(parseFloat(block(o, "facts").items[3].value.replace(/[^0-9.]/g, "")) > 0);
+});

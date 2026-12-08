@@ -5,6 +5,8 @@ import * as mirror from "./routes/mirror.js";
 import * as johari from "./routes/johari.js";
 import { clerkWebhook } from "./routes/webhooks.js";
 import * as roi from "./routes/roi.js";
+import * as survey from "./routes/survey.js";
+import { SURVEYS } from "./tools/survey/registry.js";
 
 // deps: { verify(request, env) -> claims|null, db, mail(messages) }. Injected so the whole API is testable without network.
 export async function handle(request, env, deps) {
@@ -39,6 +41,22 @@ export async function handle(request, env, deps) {
     const needs = async () => { const b = await readJson(request); return b; };
 
     if (path === "/api/me" && method === "GET") return json({ userId: claims.sub, plan });
+
+    // Questionnaire tools: one set of routes for every definition in tools/survey/registry.js.
+    const sv = path.match(/^\/api\/tools\/survey\/([a-z0-9-]+)\/(questions|submit|latest)$/);
+    if (sv) {
+      const def = SURVEYS[sv[1]];
+      if (!def) return json({ error: "not_found" }, 404);
+      if (!hasAccess(plan, TOOL_PLAN[def.key])) return json({ error: "upgrade_required", required: TOOL_PLAN[def.key], name: def.name }, 403);
+      if (sv[2] === "questions" && method === "GET") return survey.questions({ def });
+      if (sv[2] === "latest" && method === "GET") return await survey.latest({ ...ctx, def });
+      if (sv[2] === "submit" && method === "POST") {
+        const b = await needs();
+        if (b.error) return json({ error: b.error }, 400);
+        return await survey.submit({ ...ctx, def, body: b.value });
+      }
+      return json({ error: "method_not_allowed" }, 405);
+    }
 
     const tool = path.match(/^\/api\/tools\/(derailment|mirror|roi)\//)?.[1];
     if (tool && !hasAccess(plan, TOOL_PLAN[tool])) return json({ error: "upgrade_required", required: TOOL_PLAN[tool] }, 403);

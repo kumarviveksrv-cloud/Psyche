@@ -195,3 +195,6 @@ input[type=text]:focus-visible, select:focus-visible, textarea:focus-visible { o
 .fld { display: flex; flex-direction: column; }
 .fld input, .fld select, .fld textarea { margin-top: auto; }
 .seg { margin-bottom: 0.75rem; }
+.barline .sfill { display: block; height: 100%; background: var(--accent); }
+.barline .sfill.low { background: var(--warn); }
+.barline .sfill.high { background: var(--home); }

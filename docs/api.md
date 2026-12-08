@@ -52,9 +52,15 @@ Questionnaire tools are data: add a file in `src/tools/survey/defs/`, register i
 - Responder pages use the link `APP_ORIGIN/respond/<token>` (UI not built yet).
 
 ## Known gaps
-- `user.deleted` from Clerk is acknowledged but does nothing yet. Erasing a person's Airtable rows (DPDPA) must be built before launch.
+- Erasure runs inside a 45-call budget per request (Cloudflare subrequest limit). A very large account returns `complete:false` and the Account page repeats the call. A Clerk-originated `user.deleted` that runs out of budget is not retried automatically, so check Airtable for leftovers after bulk deletions.
+- Export lists at most 100 rows per table.
 - No rate limit on `/api/respond/*`. Well-formed random tokens each cost one Airtable query, so a flood could use up Airtable's ~5 requests per second per base. Add a Cloudflare rate-limiting rule on that path.
 - The invite sender name is typed by the owner and is not verified. The email says so, and the 10 per 30 days cap limits abuse. Better: use the verified account email once the Clerk session token carries it.
 
 ## Email
 Invites are sent from `psyche@virorah.com` with reply-to `info@virorah.com`. Override with the `EMAIL_FROM` and `EMAIL_REPLY_TO` variables.
+
+## Account (DPDPA)
+- `GET /api/me/export`: JSON download of everything held about the caller (token hashes removed; anonymous TransferIQ responses are not personal data and are excluded).
+- `DELETE /api/me` body `{"confirm":"DELETE"}`: erases the caller's rows in Assessment_Results, Calculator_Runs, Action_Plans, Scenario_Runs, Coaching_Progress, Downloads, Johari_Invites, Pulse_Invites, Programs (with their TransferIQ_Pulses and Pulse_Invites), Workspaces and Workspace_Members, then Users, then deletes the Clerk user with `CLERK_SECRET_KEY`. Billing_Events are kept for tax and audit with `clerk_user_id` set to `erased` and `payload_json` blanked. 400 without confirmation, 202 `complete:false` if more calls are needed, 502 if the data is gone but Clerk removal failed (repeat the call).
+- Clerk `user.deleted` webhook runs the same erasure. Responders' emails sit in invites the owner created, so they are erased with the owner. Anonymous pulse responses are deleted with their programme.

@@ -1,12 +1,13 @@
-// Verifies Svix-signed webhooks (Clerk uses Svix). Signed content is `${id}.${timestamp}.${rawBody}`,
-// HMAC-SHA256 with the base64 key after "whsec_". WebCrypto verify() compares in constant time.
+// Verifies Standard Webhooks signatures: Svix (Clerk, headers svix-*) and Dodo Payments (headers webhook-*) use the same scheme.
+// Signed content is `${id}.${timestamp}.${rawBody}`, HMAC-SHA256 with the base64 key after "whsec_".
+// WebCrypto verify() compares in constant time.
 const TOLERANCE_SECONDS = 300;
 const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
-export async function verifySvix(request, rawBody, secret, now = Date.now()) {
-  const id = request.headers.get("svix-id");
-  const ts = request.headers.get("svix-timestamp");
-  const sigHeader = request.headers.get("svix-signature");
+export async function verifySvix(request, rawBody, secret, now = Date.now(), prefix = "svix") {
+  const id = request.headers.get(`${prefix}-id`);
+  const ts = request.headers.get(`${prefix}-timestamp`);
+  const sigHeader = request.headers.get(`${prefix}-signature`);
   if (!id || !ts || !sigHeader || !secret?.startsWith("whsec_")) return false;
   const t = Number(ts);
   if (!Number.isFinite(t) || Math.abs(now / 1000 - t) > TOLERANCE_SECONDS) return false;
@@ -22,3 +23,5 @@ export async function verifySvix(request, rawBody, secret, now = Date.now()) {
   }
   return false;
 }
+
+export const verifyDodo = (request, rawBody, secret, now) => verifySvix(request, rawBody, secret, now, "webhook");

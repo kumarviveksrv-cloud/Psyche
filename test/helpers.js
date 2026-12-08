@@ -7,8 +7,8 @@ export function fakeDb() {
   const t = (name) => (tables[name] ||= []);
   return {
     tables,
-    async list(table, { where = {}, sort, max = 100 } = {}) {
-      let rows = t(table).filter((r) => Object.entries(where).every(([k, v]) => r.fields[k] === v));
+    async list(table, { where = {}, onDate, sort, max = 100 } = {}) {
+      let rows = t(table).filter((r) => Object.entries(where).every(([k, v]) => r.fields[k] === v) && (!onDate || r.fields[onDate.field] === onDate.date));
       for (const s of [...(sort || [])].reverse()) rows = [...rows].sort((a, b) => (String(a.fields[s.field]) < String(b.fields[s.field]) ? -1 : 1) * (s.direction === "desc" ? -1 : 1));
       return rows.slice(0, max).map((r) => ({ id: r.id, fields: { ...r.fields } }));
     },

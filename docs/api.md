@@ -64,3 +64,29 @@ Invites are sent from `psyche@virorah.com` with reply-to `info@virorah.com`. Ove
 - `GET /api/me/export`: JSON download of everything held about the caller (token hashes removed; anonymous TransferIQ responses are not personal data and are excluded).
 - `DELETE /api/me` body `{"confirm":"DELETE"}`: erases the caller's rows in Assessment_Results, Calculator_Runs, Action_Plans, Scenario_Runs, Coaching_Progress, Downloads, Johari_Invites, Pulse_Invites, Programs (with their TransferIQ_Pulses and Pulse_Invites), Workspaces and Workspace_Members, then Users, then deletes the Clerk user with `CLERK_SECRET_KEY`. Billing_Events are kept for tax and audit with `clerk_user_id` set to `erased` and `payload_json` blanked. 400 without confirmation, 202 `complete:false` if more calls are needed, 502 if the data is gone but Clerk removal failed (repeat the call).
 - Clerk `user.deleted` webhook runs the same erasure. Responders' emails sit in invites the owner created, so they are erased with the owner. Anonymous pulse responses are deleted with their programme.
+
+
+## Billing (test mode until the keys are swapped)
+
+Plans are sold as one-time payments for a period. Nothing renews automatically. Prices live in `src/billing/catalog.js` (INR includes GST); the browser never sends an amount.
+
+| Route | Auth | Purpose |
+| --- | --- | --- |
+| `GET /api/billing/plans` | none | Price list, tool plan table, which currencies are open. Rupees only for visitors in India (Cloudflare country), otherwise USD. |
+| `POST /api/billing/checkout` | Clerk | Body `{plan, cycle, currency?}`. Returns `{url, currency}`: a Razorpay Payment Link (INR) or a Dodo checkout (USD). 400 invalid or `inr_unavailable`, 403 `role_required`, 409 `downgrade_not_allowed`, 503 `payments_not_configured`, 502 `gateway_unavailable`. |
+| `POST /api/webhooks/razorpay` | HMAC-SHA256 hex in `X-Razorpay-Signature` | `payment_link.paid` grants, `refund.processed` reverts. Idempotent by `X-Razorpay-Event-Id`. |
+| `POST /api/webhooks/dodo` | Standard Webhooks (`webhook-id`, `webhook-timestamp`, `webhook-signature`) | `payment.succeeded` grants, `refund.succeeded` reverts. |
+
+How access works: a verified payment writes `plan` and `plan_until` (epoch seconds) to the user's Clerk public metadata. The session token carries both (`session.claims.metadata`), and `effectivePlan` treats a plan whose `plan_until` has passed as `free`, so expiry needs no job. No `plan_until` means a plan granted by hand that does not expire.
+
+Rules the webhook code follows (`src/billing/process.js`):
+- The paid amount must equal the catalog price (Razorpay). Dodo is matched by product id (`DODO_PRODUCTS`) because Dodo can add tax or convert currency.
+- Renewing the same plan adds time after the current end date. Moving up a tier converts unused time at the ratio of the two annual prices. Paying for a lower plan while a higher one is active, a purchase over a hand-granted plan, a partial refund and a refund after later payments are all parked as `needs_review` and change nothing.
+- The end date is stored on the Billing_Events row before the Clerk write, so a retry never extends twice.
+- Refunds are issued by the founder in the gateway dashboard. A full refund of the latest payment restores the plan and end date the person had before it.
+
+Billing_Events.status values: `received`, `granting`, `granted`, `refunded`, `reverted`, `ignored`, `needs_review`. Filter Airtable on `needs_review` to see anything that needs a human.
+
+A daily job (03:30 UTC) emails people whose plan ends in 28 to 30 days, once per period (`Users.renewal_reminded_for`).
+
+Secrets and variables: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `DODO_API_KEY`, `DODO_WEBHOOK_SECRET`, `DODO_PRODUCTS` (JSON map of `plan:cycle` to Dodo product id), `DODO_ENV` (`test` or `live`, default test).

@@ -10,6 +10,7 @@ import { respondPage } from "./views/respond.js";
 import { calcPage } from "./views/calc.js";
 import { welcomePage } from "./views/welcome.js";
 import { accountPage } from "./views/account.js";
+import { pricingPage, billingReturnPage } from "./views/pricing.js";
 import { studioPage } from "./views/studio.js";
 import { transferiqPage } from "./views/transferiq.js";
 import { pulsePage } from "./views/pulse.js";
@@ -24,6 +25,8 @@ const routes = [
   { re: /^\/sign-in$/, public: true, run: () => authView("in")(main) },
   { re: /^\/sign-up$/, public: true, run: () => authView("up")(main) },
   { re: /^\/welcome$/, noRole: true, run: () => welcomePage(main, navigate, (r) => { role = r; }) },
+  { re: /^\/pricing$/, public: true, run: () => pricingPage(main, navigate) },
+  { re: /^\/billing\/return$/, run: () => billingReturnPage(main, async () => { try { await auth().session.getToken({ skipCache: true }); } catch {} }) },
   { re: /^\/account$/, noRole: true, run: () => accountPage(main, navigate) },
   { re: /^\/dashboard$/, run: () => dashboard(main) },
   { re: /^\/mirror$/, run: () => mirrorPage(main) },
@@ -44,8 +47,8 @@ function drawHeader(bare) {
   const user = h("div", {});
   mount(header, h("a", { href: "/", class: "wordmark", "data-link": "" }, "Virorah Psyche"),
     bare ? null : h("nav", { class: "site-nav", "aria-label": "Main" },
-      signedIn() ? [h("a", { href: "/dashboard", "data-link": "" }, "Dashboard"), h("a", { href: "/mirror", "data-link": "" }, "Mirror"), h("a", { href: "/account", "data-link": "" }, "Account"), user]
-        : [h("a", { href: "/sign-in", "data-link": "" }, "Sign in")]));
+      signedIn() ? [h("a", { href: "/dashboard", "data-link": "" }, "Dashboard"), h("a", { href: "/mirror", "data-link": "" }, "Mirror"), h("a", { href: "/pricing", "data-link": "" }, "Plans"), h("a", { href: "/account", "data-link": "" }, "Account"), user]
+        : [h("a", { href: "/pricing", "data-link": "" }, "Plans"), h("a", { href: "/sign-in", "data-link": "" }, "Sign in")]));
   if (!bare && signedIn()) auth().mountUserButton(user);
 }
 

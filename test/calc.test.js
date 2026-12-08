@@ -82,19 +82,19 @@ test("form validation rejects bad input and strips markup", () => {
 test("calc API: gating, calculate, save, list, get, scoping, limit", async () => {
   const { call, db } = harness();
   assert.equal((await call("POST", "/api/tools/calc/tna/calculate", { body: TNA })).status, 401);
-  assert.equal((await call("GET", "/api/tools/calc/nope/info", { user: "u1" })).status, 404);
-  const info = await (await call("GET", "/api/tools/calc/tna/info", { user: "u1" })).json(); assert.equal(info.form.sections.length, 2);
-  assert.equal((await call("POST", "/api/tools/calc/tna/calculate", { user: "u1", body: { ...TNA, headcount: -1 } })).status, 400);
-  const c = await (await call("POST", "/api/tools/calc/tna/calculate", { user: "u1", body: TNA })).json(); assert.ok(c.outputs.blocks.length);
+  assert.equal((await call("GET", "/api/tools/calc/nope/info", { user: "u1|essential" })).status, 404);
+  const info = await (await call("GET", "/api/tools/calc/tna/info", { user: "u1|essential" })).json(); assert.equal(info.form.sections.length, 2);
+  assert.equal((await call("POST", "/api/tools/calc/tna/calculate", { user: "u1|essential", body: { ...TNA, headcount: -1 } })).status, 400);
+  const c = await (await call("POST", "/api/tools/calc/tna/calculate", { user: "u1|essential", body: TNA })).json(); assert.ok(c.outputs.blocks.length);
   assert.equal(db.tables.Calculator_Runs, undefined); // calculate stores nothing
-  const s = await (await call("POST", "/api/tools/calc/tna/runs", { user: "u1", body: TNA })).json();
+  const s = await (await call("POST", "/api/tools/calc/tna/runs", { user: "u1|essential", body: TNA })).json();
   assert.equal(db.tables.Calculator_Runs[0].fields.tool, "tna");
-  const l = await (await call("GET", "/api/tools/calc/tna/runs", { user: "u1" })).json(); assert.equal(l.runs[0].id, s.id); assert.equal(l.runs[0].name, "Managers");
-  assert.equal((await call("GET", `/api/tools/calc/tna/runs/${s.id}`, { user: "u1" })).status, 200);
-  assert.equal((await call("GET", `/api/tools/calc/tna/runs/${s.id}`, { user: "u2" })).status, 404);
-  assert.equal((await call("GET", `/api/tools/calc/budget/runs/${s.id}`, { user: "u1" })).status, 404); // other tool
-  for (let i = 0; i < 49; i++) await call("POST", "/api/tools/calc/tna/runs", { user: "u1", body: TNA });
-  assert.equal((await call("POST", "/api/tools/calc/tna/runs", { user: "u1", body: TNA })).status, 429);
+  const l = await (await call("GET", "/api/tools/calc/tna/runs", { user: "u1|essential" })).json(); assert.equal(l.runs[0].id, s.id); assert.equal(l.runs[0].name, "Managers");
+  assert.equal((await call("GET", `/api/tools/calc/tna/runs/${s.id}`, { user: "u1|essential" })).status, 200);
+  assert.equal((await call("GET", `/api/tools/calc/tna/runs/${s.id}`, { user: "u2|essential" })).status, 404);
+  assert.equal((await call("GET", `/api/tools/calc/budget/runs/${s.id}`, { user: "u1|essential" })).status, 404); // other tool
+  for (let i = 0; i < 49; i++) await call("POST", "/api/tools/calc/tna/runs", { user: "u1|essential", body: TNA });
+  assert.equal((await call("POST", "/api/tools/calc/tna/runs", { user: "u1|essential", body: TNA })).status, 429);
 });
 
 test("Question library has a full bank and filters", async () => {

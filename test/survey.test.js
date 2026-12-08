@@ -31,12 +31,12 @@ for (const def of Object.values(SURVEYS)) {
   });
   test(`${def.key}: public definition hides scoring`, () => {
     const pub = JSON.stringify(publicDefinition(def));
-    assert.ok(!pub.includes("reverse")); assert.ok(!pub.includes("meaning")); assert.ok(!pub.includes("actions"));
+    for (const k of ["reverse", "meaning", "actions", "bands", "lens", "levels"]) assert.ok(!pub.includes(`"${k}":`), k);
   });
 }
 
 test("every stored tool key is an existing Airtable option", () => {
-  const options = ["mirror", "derailment", "psych_safety", "eq_profiler", "team_dynamics", "change_readiness", "growth_mindset", "coaching_readiness", "maturity"];
+  const options = ["mirror", "derailment", "psych_safety", "eq_profiler", "team_dynamics", "change_readiness", "growth_mindset", "coaching_readiness", "maturity", "bias_habits", "coaching_habits", "transfer_readiness", "business_alignment", "participant_readiness"];
   for (const d of Object.values(SURVEYS)) assert.ok(options.includes(d.store), d.key);
 });
 

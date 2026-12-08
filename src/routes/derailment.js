@@ -1,6 +1,6 @@
 import { SCENARIOS, COUNT_ITEMS, COUNT_CHOICES, INSTRUCTION } from "../tools/derailment/questions.js";
-import { followUps, score, buildReport } from "../tools/derailment/engine.js";
-import { scenarioAnswers, derailmentAnswers } from "../lib/validate.js";
+import { followUps, score, buildReport, teaserLean } from "../tools/derailment/engine.js";
+import { scenarioAnswers, derailmentAnswers, teaserAnswers, TEASER_COUNT } from "../lib/validate.js";
 import { json } from "../lib/http.js";
 
 const T = "Assessment_Results";
@@ -39,4 +39,14 @@ export async function latest({ db, userId }) {
   if (!rows.length) return json({ error: "not_found" }, 404);
   const scores = JSON.parse(rows[0].fields.scores_json);
   return json({ completedAt: rows[0].fields.completed_at, scores, report: buildReport(scores) });
+}
+
+// Free teaser: stateless. Six of the twelve scenarios; the result names one pattern and nothing else.
+export const teaserQuestions = () => json({ instruction: INSTRUCTION, total: SCENARIOS.length, scenarios: publicScenarios.slice(0, TEASER_COUNT) });
+
+export function teaser({ body }) {
+  const a = teaserAnswers(body?.scenarios);
+  if (!a) return json({ error: "invalid_answers" }, 400);
+  const { name, clear } = teaserLean(a);
+  return json({ lean: { name, clear }, answered: TEASER_COUNT, total: SCENARIOS.length });
 }

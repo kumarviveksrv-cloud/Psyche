@@ -96,3 +96,29 @@ test("calc API: gating, calculate, save, list, get, scoping, limit", async () =>
   for (let i = 0; i < 49; i++) await call("POST", "/api/tools/calc/tna/runs", { user: "u1", body: TNA });
   assert.equal((await call("POST", "/api/tools/calc/tna/runs", { user: "u1", body: TNA })).status, 429);
 });
+
+test("Question library has a full bank and filters", async () => {
+  const { COUNT } = await import("../src/tools/calc/library.js");
+  assert.equal(COUNT, 96);
+  assert.equal(block(run("question-library", { theme: "all", stage: "all" }), "table").rows.length, 96);
+  assert.equal(block(run("question-library", { theme: "career", stage: "goal" }), "table").rows.length, 4);
+});
+test("One-to-one agenda minutes add up to the length", () => {
+  for (const m of [30, 45, 60]) {
+    const t = block(run("one-to-one", { name: "A", theme: "workload", minutes: m, first: true, topic: "" }), "table", "Agenda");
+    const total = t.rows.reduce((s, r) => s + r[1].n, 0);
+    assert.ok(Math.abs(total - m) <= 3, `${m} vs ${total}`);
+  }
+});
+test("Coaching programme: session plan and hours", () => {
+  const o = run("coaching-program", { name: "X", people: 10, sessions: 5, gap: 2, minutes: 60, currency: "INR", rate: 1000, themes: [{ theme: "0" }, { theme: "1" }] });
+  assert.equal(block(o, "table", "Session plan").rows.length, 5);
+  assert.match(block(o, "headline").value, /^50 hours$/);
+  assert.match(block(o, "headline").text, /50,000|₹50,000/);
+});
+test("Leadership builder returns each type", () => {
+  for (const type of ["ftm", "mdp", "ldp", "idp"]) {
+    const o = run("lde-builder", { name: "P", type, people: 10, outcome: "", hours: 8 });
+    assert.ok(block(o, "table") && block(o, "headline"), type);
+  }
+});

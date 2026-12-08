@@ -18,6 +18,10 @@ export const TOOLS = [
   { group: "Plan and design", href: "/tools/calc/program", name: "Learning Programme Designer", plan: "free", desc: "Turn a learning goal into a week-by-week blueprint with a 70-20-10 mix and measurement points." },
   { group: "Plan and design", href: "/tools/calc/content", name: "Content Build Estimator", plan: "free", desc: "Estimate the effort, cost and calendar time to build learning content, with a range and an RFP scope." },
   { group: "Plan and design", href: "/tools/calc/budget", name: "L&D Budget Optimiser", plan: "free", desc: "Choose which programmes to fund within a fixed budget, and see what you leave out." },
+  { group: "Plan and design", href: "/tools/calc/coaching-program", name: "Coaching Programme Designer", plan: "professional", desc: "Plan sessions, themes and practice between sessions, with a three-source measurement plan." },
+  { group: "Plan and design", href: "/tools/calc/lde-builder", name: "Leadership Programme Builder", plan: "professional", desc: "Build a first-time manager, management, leadership or individual development programme from a template." },
+  { group: "Plan and design", href: "/tools/calc/one-to-one", name: "One-to-One Builder", plan: "professional", desc: "Plan a coaching conversation with timings and questions for each stage." },
+  { group: "Plan and design", href: "/tools/calc/question-library", name: "Coaching Question Library", plan: "professional", desc: "Open coaching questions by GROW stage and theme." },
   { group: "Prove", href: "/tools/roi", name: "Training ROI and impact", plan: "free", desc: "Build the business case for a programme. Calculate a Phillips ROI, or switch to a Kirkpatrick evaluation against stakeholder expectations. Export to Excel or PDF." },
 ];
 const ORDER = ["free", "essential", "professional", "team"];

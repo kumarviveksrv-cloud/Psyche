@@ -46,22 +46,22 @@ test("API: submit, latest, gating, limits", async () => {
   const { call, db } = harness();
   const def = SURVEYS["ld-maturity"];
   assert.equal((await call("GET", "/api/tools/survey/ld-maturity/questions")).status, 401);
-  assert.equal((await call("GET", "/api/tools/survey/nope/questions", { user: "u1" })).status, 404);
-  const q = await (await call("GET", "/api/tools/survey/ld-maturity/questions", { user: "u1" })).json();
+  assert.equal((await call("GET", "/api/tools/survey/nope/questions", { user: "u1|essential" })).status, 404);
+  const q = await (await call("GET", "/api/tools/survey/ld-maturity/questions", { user: "u1|essential" })).json();
   assert.equal(q.count, 20); assert.equal(q.groups.length, 5);
-  assert.equal((await call("GET", "/api/tools/survey/ld-maturity/latest", { user: "u1" })).status, 404);
-  assert.equal((await call("POST", "/api/tools/survey/ld-maturity/submit", { user: "u1", body: { answers: { s1: 3 } } })).status, 400);
-  const r = await call("POST", "/api/tools/survey/ld-maturity/submit", { user: "u1", body: { answers: fill(def, () => 4), context: "Acme L&D" } });
+  assert.equal((await call("GET", "/api/tools/survey/ld-maturity/latest", { user: "u1|essential" })).status, 404);
+  assert.equal((await call("POST", "/api/tools/survey/ld-maturity/submit", { user: "u1|essential", body: { answers: { s1: 3 } } })).status, 400);
+  const r = await call("POST", "/api/tools/survey/ld-maturity/submit", { user: "u1|essential", body: { answers: fill(def, () => 4), context: "Acme L&D" } });
   assert.equal(r.status, 200);
   const j = await r.json();
   assert.equal(j.report.dimensions.length, 5); assert.equal(j.context, "Acme L&D");
   const row = db.tables.Assessment_Results[0].fields;
   assert.equal(row.tool, "maturity"); assert.equal(row.clerk_user_id, "u1"); assert.equal(row.content_version, def.version);
-  const l = await (await call("GET", "/api/tools/survey/ld-maturity/latest", { user: "u1" })).json();
+  const l = await (await call("GET", "/api/tools/survey/ld-maturity/latest", { user: "u1|essential" })).json();
   assert.equal(l.report.overall, j.report.overall);
-  assert.equal((await call("GET", "/api/tools/survey/ld-maturity/latest", { user: "u2" })).status, 404); // scoped per user
-  for (let i = 0; i < 19; i++) await call("POST", "/api/tools/survey/ld-maturity/submit", { user: "u1", body: { answers: fill(def, () => 3) } });
-  assert.equal((await call("POST", "/api/tools/survey/ld-maturity/submit", { user: "u1", body: { answers: fill(def, () => 3) } })).status, 429);
+  assert.equal((await call("GET", "/api/tools/survey/ld-maturity/latest", { user: "u2|essential" })).status, 404); // scoped per user
+  for (let i = 0; i < 19; i++) await call("POST", "/api/tools/survey/ld-maturity/submit", { user: "u1|essential", body: { answers: fill(def, () => 3) } });
+  assert.equal((await call("POST", "/api/tools/survey/ld-maturity/submit", { user: "u1|essential", body: { answers: fill(def, () => 3) } })).status, 429);
 });
 
 test("growth-mindset: stated versus lived gap", () => {

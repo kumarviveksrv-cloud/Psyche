@@ -279,3 +279,15 @@ test("renewal reminders go out once per period, only to paid plans ending in abo
   assert.match(sent[0].text, /Nothing is charged automatically/);
   assert.deepEqual(await run(), { sent: 0 });
 });
+
+test("the free plan holds only the Mirror quick scan: paid tools answer upgrade_required", async () => {
+  const r = rig();
+  for (const path of ["/api/tools/calc/tna/info", "/api/tools/survey/ld-maturity/questions", "/api/tools/roi/runs", "/api/tools/derailment/questions", "/api/tools/survey/eq-profile/questions"]) {
+    const res = await r.req("GET", path, { user: "user_a|free|hr" });
+    assert.equal(res.status, 403, path);
+    assert.equal((await res.json()).required, "essential", path);
+  }
+  assert.equal((await r.req("GET", "/api/tools/mirror/report", { user: "user_a|free|hr" })).status, 200);
+  assert.equal((await r.req("GET", "/api/tools/survey/eq-profile/questions", { user: "user_a|essential|hr" })).status, 200);
+  assert.equal((await r.req("GET", "/api/tools/survey/team-dynamics/questions", { user: "user_a|essential|hr" })).status, 403);
+});

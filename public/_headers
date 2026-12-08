@@ -4,3 +4,6 @@
   Referrer-Policy: strict-origin-when-cross-origin
 /respond/*
   X-Robots-Tag: noindex, nofollow
+/pulse/*
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer

@@ -8,6 +8,7 @@ import * as roi from "./routes/roi.js";
 import * as survey from "./routes/survey.js";
 import * as calc from "./routes/calc.js";
 import * as studio from "./routes/studio.js";
+import * as tiq from "./routes/transferiq.js";
 import { CALCS } from "./tools/calc/registry.js";
 import { SURVEYS } from "./tools/survey/registry.js";
 
@@ -33,6 +34,17 @@ export async function handle(request, env, deps) {
         const b = await readJson(request);
         if (b.error) return json({ error: b.error }, 400);
         return await johari.respondSubmit({ db: deps.db, token: pub[1], body: b.value });
+      }
+      return json({ error: "method_not_allowed" }, 405);
+    }
+
+    const pulse = path.match(/^\/api\/pulse\/([^/]+)$/);
+    if (pulse) {
+      if (method === "GET") return await tiq.pulseInfo({ db: deps.db, token: pulse[1] });
+      if (method === "POST") {
+        const b = await readJson(request);
+        if (b.error) return json({ error: b.error }, 400);
+        return await tiq.pulseSubmit({ db: deps.db, token: pulse[1], body: b.value });
       }
       return json({ error: "method_not_allowed" }, 405);
     }
@@ -71,6 +83,19 @@ export async function handle(request, env, deps) {
         if (b.error) return json({ error: b.error }, 400);
         return await studio.saveModule({ ...ctx, key: st[1], body: b.value });
       }
+      return json({ error: "method_not_allowed" }, 405);
+    }
+
+    // TransferIQ: follow-up pulses to participants and their managers after a programme.
+    const tq = path.match(/^\/api\/tools\/transferiq\/programs(?:\/([0-9a-f-]{36})(?:\/(send|results))?)?$/);
+    if (tq) {
+      if (!hasAccess(plan, TOOL_PLAN.transferiq)) return json({ error: "upgrade_required", required: TOOL_PLAN.transferiq, name: "TransferIQ pulses" }, 403);
+      const [, id, act] = tq;
+      if (!id && method === "GET") return await tiq.listPrograms(ctx);
+      if (!id && method === "POST") { const b = await needs(); return b.error ? json({ error: b.error }, 400) : await tiq.createProgram({ ...ctx, body: b.value }); }
+      if (id && !act && method === "GET") return await tiq.getProgram({ ...ctx, id });
+      if (id && act === "results" && method === "GET") return await tiq.results({ ...ctx, id });
+      if (id && act === "send" && method === "POST") { const b = await needs(); return b.error ? json({ error: b.error }, 400) : await tiq.send({ ...ctx, id, body: b.value }); }
       return json({ error: "method_not_allowed" }, 405);
     }
 

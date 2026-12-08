@@ -22,6 +22,7 @@ export const api = {
   get: (path, opts) => request("GET", path, undefined, opts),
   post: (path, body, opts) => request("POST", path, body, opts),
   put: (path, body, opts) => request("PUT", path, body, opts),
+  del: (path, body, opts) => request("DELETE", path, body, opts),
 };
 export function explain(e) {
   if (e.status === 0) return "Psyche can't be reached. Check your connection and try again.";

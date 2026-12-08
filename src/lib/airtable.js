@@ -34,6 +34,12 @@ export function airtable(env, f = fetch) {
       return (await call("GET", `${encodeURIComponent(table)}?${p}`)).records.map(rec);
     },
     async create(table, fields) { return rec(await call("POST", encodeURIComponent(table), { fields, typecast: true })); },
+    // Deletes up to 10 records per request (Airtable's limit). Missing ids are not an error for the caller to handle.
+    async remove(table, ids) {
+      const q = ids.map((i) => `records[]=${encodeURIComponent(i)}`).join("&");
+      if (!q || ids.length > 10) throw new Error("bad_remove");
+      await call("DELETE", `${encodeURIComponent(table)}?${q}`);
+    },
     async update(table, id, fields) { return rec(await call("PATCH", `${encodeURIComponent(table)}/${id}`, { fields, typecast: true })); },
   };
 }

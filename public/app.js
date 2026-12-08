@@ -7,6 +7,7 @@ import { dashboard } from "./views/dashboard.js";
 import { mirrorPage, sessionPage } from "./views/mirror.js";
 import { respondPage } from "./views/respond.js";
 import { calcPage } from "./views/calc.js";
+import { accountPage } from "./views/account.js";
 import { studioPage } from "./views/studio.js";
 import { transferiqPage } from "./views/transferiq.js";
 import { pulsePage } from "./views/pulse.js";
@@ -19,6 +20,7 @@ const routes = [
   { re: /^\/$/, public: true, run: (m) => (signedIn() ? "/dashboard" : landing(main)) },
   { re: /^\/sign-in$/, public: true, run: () => authView("in")(main) },
   { re: /^\/sign-up$/, public: true, run: () => authView("up")(main) },
+  { re: /^\/account$/, run: () => accountPage(main, navigate) },
   { re: /^\/dashboard$/, run: () => dashboard(main) },
   { re: /^\/mirror$/, run: () => mirrorPage(main) },
   { re: /^\/mirror\/session\/([12])$/, run: (m) => sessionPage(main, Number(m[1]), navigate) },
@@ -38,7 +40,7 @@ function drawHeader(bare) {
   const user = h("div", {});
   mount(header, h("a", { href: "/", class: "wordmark", "data-link": "" }, "Virorah Psyche"),
     bare ? null : h("nav", { class: "site-nav", "aria-label": "Main" },
-      signedIn() ? [h("a", { href: "/dashboard", "data-link": "" }, "Dashboard"), h("a", { href: "/mirror", "data-link": "" }, "Mirror"), user]
+      signedIn() ? [h("a", { href: "/dashboard", "data-link": "" }, "Dashboard"), h("a", { href: "/mirror", "data-link": "" }, "Mirror"), h("a", { href: "/account", "data-link": "" }, "Account"), user]
         : [h("a", { href: "/sign-in", "data-link": "" }, "Sign in")]));
   if (!bare && signedIn()) auth().mountUserButton(user);
 }

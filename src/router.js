@@ -9,6 +9,7 @@ import * as survey from "./routes/survey.js";
 import * as calc from "./routes/calc.js";
 import * as studio from "./routes/studio.js";
 import * as tiq from "./routes/transferiq.js";
+import * as account from "./routes/account.js";
 import { CALCS } from "./tools/calc/registry.js";
 import { SURVEYS } from "./tools/survey/registry.js";
 
@@ -56,6 +57,12 @@ export async function handle(request, env, deps) {
     const needs = async () => { const b = await readJson(request); return b; };
 
     if (path === "/api/me" && method === "GET") return json({ userId: claims.sub, plan });
+    if (path === "/api/me/export" && method === "GET") return await account.exportData({ db: deps.db, userId: claims.sub, plan });
+    if (path === "/api/me" && method === "DELETE") {
+      const b = await readJson(request);
+      if (b.error) return json({ error: b.error }, 400);
+      return await account.deleteAccount({ db: deps.db, env, userId: claims.sub, body: b.value, deleteUser: deps.deleteUser });
+    }
 
     // Questionnaire tools: one set of routes for every definition in tools/survey/registry.js.
     const sv = path.match(/^\/api\/tools\/survey\/([a-z0-9-]+)\/(questions|submit|latest)$/);

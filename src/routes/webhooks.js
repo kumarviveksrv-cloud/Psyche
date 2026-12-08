@@ -1,5 +1,6 @@
 import { json } from "../lib/http.js";
 import { verifySvix } from "../lib/svix.js";
+import { erase } from "./account.js";
 
 const MAX_BODY = 65536;
 
@@ -7,7 +8,7 @@ const primaryEmail = (u) => (u.email_addresses || []).find((e) => e.id === u.pri
 const fullName = (u) => `${u.first_name || ""} ${u.last_name || ""}`.trim().slice(0, 120);
 
 // Clerk -> Airtable Users sync. Creates or updates one row per Clerk user. Plan is never taken from Clerk
-// profile data here; billing events own it. user.deleted is acknowledged but not yet acted on (see docs/api.md).
+// profile data here; billing events own it. user.deleted erases the person's data (DPDPA), same as self-service deletion.
 export async function clerkWebhook({ request, env, db, now }) {
   if (!env.CLERK_WEBHOOK_SECRET) return json({ error: "not_configured" }, 503);
   const raw = await request.text();
@@ -15,6 +16,12 @@ export async function clerkWebhook({ request, env, db, now }) {
   if (!(await verifySvix(request, raw, env.CLERK_WEBHOOK_SECRET, now))) return json({ error: "invalid_signature" }, 400);
   let event;
   try { event = JSON.parse(raw); } catch { return json({ error: "invalid_request" }, 400); }
+  if (event.type === "user.deleted") {
+    const id = event.data?.id;
+    if (typeof id !== "string" || !id.startsWith("user_")) return json({ error: "invalid_request" }, 400);
+    const r = await erase(db, id);
+    return json({ ok: true, complete: r.complete });
+  }
   if (event.type !== "user.created" && event.type !== "user.updated") return json({ ok: true, ignored: true });
   const u = event.data || {};
   if (typeof u.id !== "string" || !u.id.startsWith("user_")) return json({ error: "invalid_request" }, 400);

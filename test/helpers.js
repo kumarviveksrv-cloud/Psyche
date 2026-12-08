@@ -13,6 +13,7 @@ export function fakeDb() {
       return rows.slice(0, max).map((r) => ({ id: r.id, fields: { ...r.fields } }));
     },
     async create(table, fields) { const r = { id: `rec${++n}`, fields: { ...fields } }; t(table).push(r); return { id: r.id, fields: { ...fields } }; },
+    async remove(table, ids) { tables[table] = t(table).filter((r) => !ids.includes(r.id)); },
     async update(table, id, fields) { const r = t(table).find((x) => x.id === id); Object.assign(r.fields, fields); return { id, fields: { ...r.fields } }; },
   };
 }

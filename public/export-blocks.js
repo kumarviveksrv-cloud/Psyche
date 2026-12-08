@@ -24,6 +24,10 @@ export function buildWorkbook(XLSX, def, inputs, outputs) {
       b.columns.forEach((c, i) => put(res, r, i, { t: "s", v: c })); r++; maxC = Math.max(maxC, b.columns.length - 1);
       b.rows.forEach((row) => { row.forEach((v, i) => put(res, r, i, cell(XLSX, v))); r++; });
       if (b.note) put(res, r++, 0, { t: "s", v: b.note });
+    } else if (b.type === "heatmap") {
+      if (b.title) put(res, r++, 0, { t: "s", v: b.title });
+      b.columns.forEach((c, i) => put(res, r, i + 1, { t: "s", v: c })); r++; maxC = Math.max(maxC, b.columns.length);
+      b.rows.forEach((row) => { put(res, r, 0, { t: "s", v: row.label }); row.values.forEach((v, i) => put(res, r, i + 1, { t: "n", v })); r++; });
     } else if (b.type === "list") { put(res, r++, 0, { t: "s", v: b.title }); b.items.forEach((t) => put(res, r++, 0, { t: "s", v: `- ${t}` })); }
     else put(res, r++, 0, { t: "s", v: b.text });
     r++;

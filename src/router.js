@@ -7,6 +7,7 @@ import { clerkWebhook } from "./routes/webhooks.js";
 import * as roi from "./routes/roi.js";
 import * as survey from "./routes/survey.js";
 import * as calc from "./routes/calc.js";
+import * as studio from "./routes/studio.js";
 import { CALCS } from "./tools/calc/registry.js";
 import { SURVEYS } from "./tools/survey/registry.js";
 
@@ -56,6 +57,19 @@ export async function handle(request, env, deps) {
         const b = await needs();
         if (b.error) return json({ error: b.error }, 400);
         return await survey.submit({ ...ctx, def, body: b.value });
+      }
+      return json({ error: "method_not_allowed" }, 405);
+    }
+
+    // Self-coaching studio: eight modules of reflection saved per person.
+    const st = path.match(/^\/api\/tools\/studio(?:\/(m[1-8]))?$/);
+    if (st) {
+      if (!hasAccess(plan, TOOL_PLAN.studio)) return json({ error: "upgrade_required", required: TOOL_PLAN.studio, name: "Self-Coaching Studio" }, 403);
+      if (!st[1] && method === "GET") return await studio.overview(ctx);
+      if (st[1] && method === "PUT") {
+        const b = await needs();
+        if (b.error) return json({ error: b.error }, 400);
+        return await studio.saveModule({ ...ctx, key: st[1], body: b.value });
       }
       return json({ error: "method_not_allowed" }, 405);
     }

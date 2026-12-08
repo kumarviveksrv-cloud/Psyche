@@ -1,0 +1,11 @@
+// Eighty workplace competencies in eight clusters. Original framing for planning conversations; adapt the wording to your own framework.
+export const CLUSTERS = [
+  { v: "self", l: "Self-leadership", items: ["Self-awareness", "Emotional regulation", "Resilience", "Learning agility", "Time management", "Personal accountability", "Integrity", "Initiative", "Adaptability", "Receiving feedback"] },
+  { v: "people", l: "Leading people", items: ["Setting expectations", "Delegation", "Coaching", "Giving feedback", "Motivating others", "Building trust", "Developing talent", "Managing performance", "Inclusive leadership", "Team building"] },
+  { v: "comm", l: "Communication and influence", items: ["Clear writing", "Presenting", "Active listening", "Asking good questions", "Persuading", "Storytelling", "Difficult conversations", "Stakeholder updates", "Negotiation", "Cross-cultural communication"] },
+  { v: "think", l: "Thinking and decisions", items: ["Problem solving", "Critical thinking", "Data literacy", "Judgement under uncertainty", "Prioritising", "Root-cause analysis", "Creativity", "Systems thinking", "Risk awareness", "Decision quality"] },
+  { v: "business", l: "Business and strategy", items: ["Strategic thinking", "Commercial awareness", "Customer focus", "Financial literacy", "Planning and budgeting", "Market awareness", "Business cases", "Operational excellence", "Governance and compliance", "Outcome focus"] },
+  { v: "collab", l: "Collaboration", items: ["Working across teams", "Conflict resolution", "Partnership building", "Shared ownership", "Meeting facilitation", "Remote and hybrid working", "Knowledge sharing", "Networking", "Mentoring peers", "Collaborating with senior people"] },
+  { v: "change", l: "Change and innovation", items: ["Leading change", "Change resilience", "Experimentation", "Continuous improvement", "Project management", "Managing ambiguity", "Digital fluency", "Embracing new tools", "Process redesign", "Innovation mindset"] },
+  { v: "tech", l: "Role and technical skills", items: ["Core job knowledge", "Tools and systems", "Quality of work", "Technical problem solving", "Industry knowledge", "Documentation", "Safety and standards", "Craft and detail", "Keeping up to date", "Teaching others the craft"] },
+];

@@ -80,6 +80,11 @@ function blocksView(blocks) {
     if (b.type === "table") return h("section", { class: "section" }, b.title ? h("h2", {}, b.title) : null,
       h("table", { class: "tbl" }, h("thead", {}, h("tr", {}, b.columns.map((c) => h("th", { scope: "col" }, c)))), h("tbody", {}, b.rows.map((row) => h("tr", {}, row.map((v) => h("td", { class: isNum(v) ? "num" : "" }, cellText(v))))))),
       b.note ? h("p", { class: "muted small read" }, b.note) : null);
+    if (b.type === "heatmap") return h("section", { class: "section" }, b.title ? h("h2", {}, b.title) : null,
+      h("div", { class: "hm-wrap" }, h("table", { class: "tbl hm" }, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, ""), b.columns.map((c) => h("th", { scope: "col" }, c)))),
+        h("tbody", {}, b.rows.map((r) => h("tr", {}, h("th", { scope: "row" }, r.label), r.values.map((v) => h("td", { class: `hm-cell hm-${Math.min(v, b.max)}` }, v === 0 ? "0" : `-${v}`))))),
+        b.footer ? h("tfoot", {}, h("tr", {}, b.footer.map((t, i) => h(i ? "td" : "th", { class: i ? "num" : "" }, t)))) : null)),
+      h("p", { class: "muted small" }, "0 means no gap. A larger number means more levels short of what the work needs."));
     if (b.type === "list") return h("section", { class: "section" }, h("h2", {}, b.title), h("ul", { class: "plain" }, b.items.map((t) => h("li", {}, t))));
     if (b.type === "callout") return h("p", { class: `notice${b.tone === "warn" ? " error" : ""}` }, b.text);
     return h("section", { class: "section" }, b.title ? h("h2", {}, b.title) : null, h("p", { class: "read" }, b.text));

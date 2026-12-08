@@ -19,6 +19,8 @@ Errors are `{ "error": "<code>" }`. Server faults return a bare `server_error`; 
 | POST `/api/tools/survey/<tool>/submit` | login (plan per tool) | `{answers, context?}` all items required; scores, saves, returns the report. Max 20 sittings per tool |
 | GET `/api/tools/survey/<tool>/latest` | login (plan per tool) | Latest report, rebuilt from stored scores |
 
+| GET `/api/tools/studio` | login (Professional) | The eight Self-Coaching Studio modules and the caller's saved answers |
+| PUT `/api/tools/studio/<m1..m8>` | login (Professional) | Saves the caller's answers for one module (one Coaching_Progress record per module, upserted) |
 | GET `/api/tools/calc/<tool>/info` | login (plan per tool) | Form schema, intro and example for a calculator |
 | POST `/api/tools/calc/<tool>/calculate` | login (plan per tool) | Validates against the schema and returns display blocks. Stateless |
 | POST `/api/tools/calc/<tool>/runs` | login (plan per tool) | Saves a run (max 50 per tool, then 429 `limit_reached`) |

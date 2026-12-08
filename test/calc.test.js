@@ -122,3 +122,21 @@ test("Leadership builder returns each type", () => {
     assert.ok(block(o, "table") && block(o, "headline"), type);
   }
 });
+
+test("Heatmap: gaps by person and cluster, ranked", () => {
+  const o = run("heatmap", { name: "T", req_self: 3, req_people: 4, req_comm: 3, req_think: 3, req_business: 3, req_collab: 3, req_change: 3, req_tech: 3, people: [
+    { who: "A", cur_self: 3, cur_people: 2, cur_comm: 3, cur_think: 3, cur_business: 3, cur_collab: 3, cur_change: 3, cur_tech: 3 },
+    { who: "B", cur_self: 5, cur_people: 3, cur_comm: 2, cur_think: 3, cur_business: 3, cur_collab: 3, cur_change: 3, cur_tech: 3 }] });
+  const hm = block(o, "heatmap");
+  assert.deepEqual(hm.rows.map((r) => r.values[1]), [2, 1]); // people cluster gaps
+  assert.equal(hm.rows[1].values[0], 0); // above level means no gap
+  assert.equal(block(o, "table").rows[0][0], "Leading people"); // largest average gap first
+});
+test("Tracker: change from start to latest, and divergence flagged", () => {
+  const g = (o) => ({ goal: "G", self_s: 0, mgr_s: 0, coach_s: 0, self_w6: 0, mgr_w6: 0, coach_w6: 0, self_w12: 0, mgr_w12: 0, coach_w12: 0, ...o });
+  const o = run("tracker", { name: "P", goals: [g({ self_s: 3, mgr_s: 3, self_w6: 6, mgr_w6: 2 }), g({ goal: "H", self_s: 4 })] });
+  const t = block(o, "table");
+  assert.equal(t.rows[0][4].n, 1); // 3 -> avg(6,2)=4
+  assert.match(t.rows[0][5], /disagree/); assert.match(t.rows[1][5], /next checkpoint/);
+  assert.ok(o.blocks.some((b) => b.type === "callout" && b.tone === "warn"));
+});

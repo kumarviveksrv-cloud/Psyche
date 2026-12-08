@@ -47,6 +47,7 @@ export function buildReport(scores) {
   return {
     primary: { key: primaryKey, name: c?.name, ...primary },
     secondary: ranked.slice(1, 3).map(([k, v]) => ({ key: k, name: CONTENT[k]?.name, ...v })),
+    all: ranked.map(([k, v]) => ({ key: k, name: CONTENT[k]?.name, score: v.score, band: v.band })),
     contentReady: ready,
     sections: ready
       ? { headline: c.bands[primary.band].headline, pattern: c.bands[primary.band].pattern, causes: c.causes, risks: c.risks, plan: c.plan, script: c.script }

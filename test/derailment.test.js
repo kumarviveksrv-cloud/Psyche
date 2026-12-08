@@ -87,3 +87,13 @@ test("all 8 archetypes have complete, reviewed-ready content", async () => {
     assert.ok(c.script.length > 30, `${a} script`);
   }
 });
+
+test("report lists all eight patterns ranked, with names and bands, primary first", () => {
+  const sa = {};
+  for (const s of SCENARIOS) sa[s.id] = { most: s.options[0].id, least: s.options[1].id };
+  const rep = buildReport(score({ scenarios: sa, counts: {} }));
+  assert.equal(rep.all.length, 8);
+  assert.equal(rep.all[0].key, rep.primary.key);
+  for (const a of rep.all) { assert.ok(a.name); assert.ok(["low", "moderate", "high"].includes(a.band)); assert.ok(a.score >= 0 && a.score <= 100); }
+  for (let i = 1; i < 8; i++) assert.ok(rep.all[i - 1].score >= rep.all[i].score);
+});

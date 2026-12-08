@@ -6,7 +6,7 @@ const T = "Calculator_Runs";
 const MAX_RUNS = 50;
 const nameOf = (def, inputs) => inputs.name || def.name;
 
-export const info = ({ def }) => json({ key: def.key, name: def.name, tagline: def.tagline, intro: def.intro, form: def.form, example: EXAMPLES[def.key] || null });
+export const info = ({ def }) => json({ key: def.key, name: def.name, tagline: def.tagline, noSave: !!def.noSave, intro: def.intro, form: def.form, example: EXAMPLES[def.key] || null });
 
 // Stateless: validates and calculates, nothing is stored.
 export function calculate({ def, body }) {
@@ -17,6 +17,7 @@ export function calculate({ def, body }) {
 
 // Saves only what the person chose to save. Outputs are recomputed on the server.
 export async function save({ db, userId, def, body }) {
+  if (def.noSave) return json({ error: "not_saveable" }, 400);
   const v = validateForm(def.form, body);
   if (v.error) return json({ error: v.error }, 400);
   const prior = await db.list(T, { where: { clerk_user_id: userId, tool: def.store }, max: MAX_RUNS + 1 });

@@ -129,7 +129,7 @@ export async function calcPage(root, navigate, key) {
     results.classList.remove("is-stale"); mount(msg);
     mount(results, h("div", { class: "print-only print-head" }, h("p", {}, def.name), h("p", { class: "small" }, new Date().toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }))), blocksView(outputs.blocks));
     const saveBtn = h("button", { type: "button", class: "btn", onclick: save }, savedId ? "Saved" : "Save this run"); if (savedId) saveBtn.disabled = true;
-    mount(actions, saveBtn, h("button", { type: "button", class: "btn secondary", onclick: exportXlsx }, "Download Excel"), h("button", { type: "button", class: "btn secondary", onclick: () => window.print() }, "Save as PDF"), h("span", { class: "muted small" }, "PDF: choose Save as PDF in the print window."));
+    mount(actions, ...(def.noSave ? [] : [saveBtn]), h("button", { type: "button", class: "btn secondary", onclick: exportXlsx }, "Download Excel"), h("button", { type: "button", class: "btn secondary", onclick: () => window.print() }, "Save as PDF"), h("span", { class: "muted small" }, "PDF: choose Save as PDF in the print window."));
     results.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -160,6 +160,6 @@ export async function calcPage(root, navigate, key) {
     try { const run = await api.get(`/api/tools/calc/${key}/runs/${encodeURIComponent(runId)}`); S = fromInputs(def.form, run.inputs); sent = run.inputs; outputs = run.outputs; savedId = run.id; drawForm(); show(); }
     catch (e) { mount(msg, notice(e instanceof ApiError && e.status === 404 ? "That saved run could not be found." : explain(e), true)); }
   }
-  await loadRuns();
+  if (!def.noSave) await loadRuns();
   return def.name;
 }

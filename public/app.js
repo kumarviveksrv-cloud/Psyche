@@ -1,4 +1,5 @@
 import { h, mount } from "./dom.js";
+import { initAnalytics } from "./analytics.js";
 import { initAuth, auth, signedIn } from "./auth.js";
 import { ApiError, explain } from "./api.js";
 import { landing } from "./views/landing.js";
@@ -74,6 +75,7 @@ document.addEventListener("click", (e) => {
 });
 addEventListener("popstate", render);
 
+initAnalytics();
 initAuth().then(render).catch((e) => {
   console.error(e);
   mount(main, h("div", { class: "stack" }, h("h1", {}, "Sign-in could not load"), h("p", { class: "lede" }, "Psyche needs to reach its sign-in service. Check your connection, turn off any content blocker for this site, and reload.")));

@@ -213,3 +213,8 @@ input[type=text]:focus-visible, select:focus-visible, textarea:focus-visible { o
 .hm-3 { background: #ffb7a0; }
 .hm-4 { background: #f08a7e; }
 @media print { .hm-cell { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+
+.consent { position: fixed; inset: auto 1rem 1rem 1rem; max-width: 34rem; margin-inline: auto; z-index: 50; background: var(--bg, #0b0a24); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.25rem; display: grid; gap: 0.75rem; box-shadow: 0 8px 30px rgba(0,0,0,.35); }
+.consent p { margin: 0; }
+.consent .actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+@media print { .consent { display: none; } }

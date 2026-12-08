@@ -40,7 +40,7 @@ export async function dashboard(root) {
       ...groupRows("Assess", true),
       ...GROUPS.slice(1).flatMap((g) => groupRows(g)),
       h("h2", { class: "group" }, "In development"),
-      h("section", { class: "row quiet" }, h("div", {}, h("h2", {}, "More diagnostics and planning tools"), h("p", { class: "desc" }, "Emotional intelligence and bias profiler, needs analysis, budget and programme planning tools, coaching toolkit, and learning transfer.")), h("span", {})))));
+      h("section", { class: "row quiet" }, h("div", {}, h("h2", {}, "More diagnostics and planning tools"), h("p", { class: "desc" }, "A coaching question library and one-to-one builder, self-coaching studio, coaching outcome tracker, skills heatmap and learning impact simulator.")), h("span", {})))));
   return "Dashboard";
 }
 

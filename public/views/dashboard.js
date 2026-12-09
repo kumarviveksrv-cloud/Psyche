@@ -23,9 +23,15 @@ export async function dashboard(root) {
     allowed(me.plan, t.plan) ? link(t.href, "Open", "btn") : h("div", { class: "actions" }, t.href === "/tools/roi" ? link("/tools/roi/preview", "Try a preview", "btn") : null, link("/pricing", "See plans", "btn secondary")));
   const groupRows = (g, noHeading) => { const ts = TOOLS.filter((t) => t.group === g); return ts.length ? [...(noHeading ? [] : [h("h2", { class: "group" }, g)]), ...ts.map(row)] : []; };
 
+  const start = !done[1] || !done[2]
+    ? { title: "Start with Mirror", text: "See how you lead at home and at work, then add colleague views. Two sessions, about 4 minutes each.", href: `/mirror/session/${next}`, cta: next === 1 && !done[2] ? "Start Mirror" : "Continue Mirror" }
+    : !paid ? { title: "Try the Shadow Map preview", text: "Answer 6 scenarios, free, and see which blind spot your answers lean towards.", href: "/derailment/preview", cta: "Try the preview" }
+    : !shadow ? { title: "Take the Manager Shadow Map", text: "Twelve scenarios, about 8 minutes, with a 30, 60 and 90 day development plan.", href: "/derailment", cta: "Start" }
+    : { title: "Add colleague views to Mirror", text: "Your self view is done. Colleagues complete the picture.", href: "/mirror", cta: "Open Mirror" };
+
   mount(root, h("div", { class: "stack", style: "--gap:2rem" },
     h("h1", {}, name ? `Welcome, ${name}` : "Welcome"),
-    h("p", { class: "lede" }, "Assess first, then design the development conversation. New tools are added as they are built."),
+    h("section", { class: "start" }, h("div", {}, h("h2", {}, start.title), h("p", {}, start.text)), link(start.href, start.cta, "btn")),
     h("div", { class: "rows" },
       h("h2", { class: "group" }, "Assess"),
       h("section", { class: "row lead" },

@@ -8,4 +8,5 @@ export const mockClerk = {
   mountSignIn(el) { el.textContent = "Clerk sign-in appears here."; },
   mountSignUp(el) { el.textContent = "Clerk sign-up appears here."; },
   mountUserButton(el) { el.textContent = "Asha"; },
+  async signOut() {},
 };

@@ -39,6 +39,7 @@ export function drawSidebar(el, { path, me, signOut }) {
     h("div", { class: "side-foot" },
       h("div", { class: "side-plan" }, h("span", { class: "chip good" }, planName)),
       h("a", { href: "/pricing", class: "side-link", "data-link": "", ...(path === "/pricing" ? { "aria-current": "page" } : {}) }, "Plans"),
+      h("a", { href: "/help", class: "side-link", "data-link": "", ...(path === "/help" ? { "aria-current": "page" } : {}) }, "Help"),
       h("a", { href: "/account", class: "side-link", "data-link": "", ...(path === "/account" ? { "aria-current": "page" } : {}) }, "Account"),
       out));
 }

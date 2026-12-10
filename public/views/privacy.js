@@ -1,10 +1,6 @@
-import { h, mount } from "../dom.js";
-import { link } from "../components.js";
+import { legalPage, EFFECTIVE, CONTACT } from "./legal.js";
 
 // Plain-language privacy policy. Every statement here describes what the code does today; change this page when the code changes.
-const EFFECTIVE = "10 December 2026";
-const CONTACT = "info@virorah.com";
-
 const SECTIONS = [
   ["Who we are", [
     "Psyche is run by Virorah Private Limited, Gurgaon, India. We decide why and how your personal data is used, which makes us the data fiduciary under India's Digital Personal Data Protection Act, 2023.",
@@ -45,13 +41,4 @@ const SECTIONS = [
   ["Changes", [`We will update this page when our practice changes and change the date above. For a change that matters to you, we will email you. This version applies from ${EFFECTIVE}.`]],
 ];
 
-const part = (p) => Array.isArray(p) ? h("p", {}, h("strong", {}, p[0] + ". "), p[1]) : h("p", {}, p);
-
-export function privacyPage(root) {
-  mount(root, h("div", { class: "stack legal", style: "--gap:2rem" },
-    h("h1", {}, "Privacy policy"),
-    h("p", { class: "muted" }, `Applies from ${EFFECTIVE}. Virorah Private Limited, Gurgaon, India.`),
-    SECTIONS.map(([title, parts, after]) => h("section", {}, h("div", { class: "stack", style: "--gap:0.75rem" }, h("h2", {}, title), parts.map(part), after ? h("p", { class: "muted" }, after) : null))),
-    h("p", {}, link("/dashboard", "Back to Psyche", "btn secondary"))));
-  return "Privacy policy";
-}
+export const privacyPage = (root) => legalPage(root, { title: "Privacy policy", sections: SECTIONS });

@@ -54,7 +54,7 @@ export async function createInvites({ db, mail, env, userId, body }) {
 
 export async function listInvites({ db, userId }) {
   const rows = await db.list(T, { where: { owner_clerk_user_id: userId }, max: 100 });
-  const invites = rows.map((r) => ({ id: r.id, email: mask(r.fields.responder_email || "x@x"), status: status(r.fields), expiresOn: r.fields.expires_on }));
+  const invites = rows.map((r) => ({ id: r.id, email: r.fields.responder_email ? mask(r.fields.responder_email) : "removed", status: status(r.fields), expiresOn: r.fields.expires_on }));
   return json({ invites, completed: invites.filter((i) => i.status === "completed").length });
 }
 

@@ -16,8 +16,9 @@ const SECTIONS = [
     ["Payments", "The plan you bought, the amount, dates and the payment id from the payment provider. Card and bank details go to the payment provider and never reach us."],
     ["Usage analytics", "Page views, only if you choose Allow on the analytics banner. Your answers are never sent to analytics."]]],
   ["If someone invited you to give feedback", [
-    "You open a private link, rate a few statements and submit. We do not ask you to sign in, and your ratings are saved without your name or email. For Mirror, results are shown to the person who invited you only after at least three people have replied, so no single answer stands out.",
-    "Your email address is saved with the invite so we can send it and stop the same address being invited twice in a month. It stays on that record until the person who invited you deletes their account. To have it removed sooner, write to us."]],
+    "You open a private link, rate a few statements and submit. We do not ask you to sign in.",
+    "For Mirror, your ratings are saved on the invite record next to your email address. The person who invited you sees only combined results, and only once at least three people have replied. We remove your email from the record 30 days after the invite expires, and from then on the ratings cannot be tied to you. For programme follow-up surveys, your answers are saved separately and carry no name or email.",
+    "Your email address is saved with the invite so we can send it and stop the same address being invited twice in a month. To have it removed sooner, write to us."]],
   ["Why we use it", [
     "To run the tools you use, show your results, send the emails you ask for, take payment, keep your account safe and answer your questions. We do not sell your data, show ads or build advertising profiles. Psyche does not use AI models to process your answers."]],
   ["Who else handles your data", [
@@ -31,7 +32,7 @@ const SECTIONS = [
   ["How long we keep it", [
     "We keep your data while your account is open. When you delete your account, we delete your results, saved work, invites and plan records.",
     "Payment records are kept because tax and audit rules require it, but they are cut loose from you: your user id and the raw payment details are removed.",
-    "The invite records you created, including the email addresses of people you invited, are deleted with your account."]],
+    "Email addresses of people you invited are removed from the invite record 30 days after the invite expires, or sooner if you delete your account."]],
   ["Your rights", [
     ["See and download your data", "Open Account, then download your data. You get a file of everything we hold about you."],
     ["Delete your data", "Open Account, then delete your account. It removes your data and your sign-in. This cannot be undone."],

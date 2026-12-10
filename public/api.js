@@ -26,6 +26,7 @@ export const api = {
 };
 export function explain(e) {
   if (e.status === 0) return "Psyche can't be reached. Check your connection and try again.";
+  if (e.status === 429) return "Too many attempts from this connection. Wait a minute and try again.";
   if (e.status === 503) return "Psyche is busy right now. Try again in a few seconds.";
   if (e.status >= 500) return "Something went wrong on our side. Try again in a minute.";
   return "That didn't work. Try again.";

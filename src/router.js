@@ -1,5 +1,6 @@
 import { hasAccess, TOOL_PLAN, ROLES, effectivePlan } from "./plans.js";
 import { json, readJson } from "./lib/http.js";
+import { allowPublic } from "./lib/ratelimit.js";
 import * as derailment from "./routes/derailment.js";
 import * as mirror from "./routes/mirror.js";
 import * as johari from "./routes/johari.js";
@@ -37,8 +38,11 @@ export async function handle(request, env, deps) {
     }
     if (path === "/api/billing/plans" && method === "GET") return billing.plans({ request, env });
 
-    // Public, token-credentialed responder routes (no login).
+    // Public, token-credentialed responder routes (no login). Rate limited per visitor: they reach Airtable without a login,
+    // and Airtable allows only a few requests a second per base, so a flood here would slow the whole app.
     const pub = path.match(/^\/api\/respond\/([^/]+)$/);
+    const pulse = path.match(/^\/api\/pulse\/([^/]+)$/);
+    if ((pub || pulse) && !(await allowPublic(env, request))) return json({ error: "rate_limited" }, 429, { "retry-after": "60" });
     if (pub) {
       if (method === "GET") return await johari.respondInfo({ db: deps.db, token: pub[1] });
       if (method === "POST") {
@@ -49,7 +53,6 @@ export async function handle(request, env, deps) {
       return json({ error: "method_not_allowed" }, 405);
     }
 
-    const pulse = path.match(/^\/api\/pulse\/([^/]+)$/);
     if (pulse) {
       if (method === "GET") return await tiq.pulseInfo({ db: deps.db, token: pulse[1] });
       if (method === "POST") {

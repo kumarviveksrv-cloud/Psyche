@@ -21,7 +21,7 @@ function load() {
 
 function banner() {
   const bar = h("div", { class: "consent", role: "region", "aria-label": "Analytics choice" },
-    h("p", {}, "Allow anonymous usage analytics? It shows which pages are used so Psyche can improve. No ads, and your answers are never sent."),
+    h("p", {}, "Allow anonymous usage analytics? It shows which pages are used so Psyche can improve. No ads, and your answers are never sent. ", h("a", { href: "/privacy", "data-link": "" }, "Privacy policy"), "."),
     h("div", { class: "actions" },
       h("button", { type: "button", class: "btn", onclick: () => { write("yes"); bar.remove(); load(); } }, "Allow"),
       h("button", { type: "button", class: "btn secondary", onclick: () => { write("no"); bar.remove(); } }, "No thanks")));

@@ -52,6 +52,25 @@ export function pulseEmail({ fromName, programme, checkpoint, role, link, days }
   return { subject, text, html };
 }
 
+// A conversation prompt for a manager to use with a participant. No link and nothing stored: the prompt is fixed text.
+export function activationEmail({ fromName, programme, moment, prompt, who }) {
+  const subject = `A question to ask ${who || "your team member"} (${programme})`;
+  const text = [
+    `${fromName} is supporting ${who || "a participant"} after ${programme}, and has sent you a question to ask them. Moment: ${moment}.`,
+    ``,
+    `Ask: "${prompt}"`,
+    ``,
+    `Ask it in a one-to-one, listen, and help them choose a next step. The point is to help them use what they learned at work.`,
+    ``,
+    `This was sent through Virorah Psyche by a user whose identity we have not verified. If it is not expected, ignore this email.`,
+  ].join("\n");
+  const html = `<p>${esc(fromName)} is supporting ${esc(who || "a participant")} after ${esc(programme)}, and has sent you a question to ask them. Moment: ${esc(moment)}.</p>
+<blockquote style="margin:12px 0;padding-left:12px;border-left:3px solid #00a88f;font-size:16px">${esc(prompt)}</blockquote>
+<p>Ask it in a one-to-one, listen, and help them choose a next step. The point is to help them use what they learned at work.</p>
+<p style="color:#666;font-size:13px">This was sent through Virorah Psyche by a user whose identity we have not verified. If it is not expected, ignore this email.</p>`;
+  return { subject, text, html };
+}
+
 export function renewalEmail({ plan, endsOn, link }) {
   const name = plan === "professional" ? "Professional" : "Essential";
   const subject = `Your Virorah Psyche ${name} plan ends on ${endsOn}`;

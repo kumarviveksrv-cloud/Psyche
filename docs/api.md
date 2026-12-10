@@ -90,3 +90,7 @@ Billing_Events.status values: `received`, `granting`, `granted`, `refunded`, `re
 A daily job (03:30 UTC) emails people whose plan ends in 28 to 30 days, once per period (`Users.renewal_reminded_for`).
 
 Secrets and variables: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `DODO_API_KEY`, `DODO_WEBHOOK_SECRET`, `DODO_PRODUCTS` (JSON map of `plan:cycle` to Dodo product id), `DODO_ENV` (`test` or `live`, default test).
+
+## Manager Activation Library (Professional)
+- `GET /api/tools/transferiq/activation` returns the 5 moments and the 10 programme types with their 5 fixed prompts each (content in `src/tools/transferiq/activation.js`).
+- `POST /api/tools/transferiq/activation/send` body `{type, moment, fromName, programme, managers:[{email, who?}]}` (max 50) emails each manager the prompt for that moment. Nothing is stored, so manager emails are never kept.

@@ -21,7 +21,7 @@ const SECTIONS = [
     ["Clerk", "Sign-in and account identity."],
     ["Airtable", "The database that holds your results and saved work."],
     ["Cloudflare", "Hosting, delivery and abuse protection. It sees your network address when you connect."],
-    ["Resend", "Sending the invite, pulse and plan renewal emails."],
+    ["Resend", "Sending the invite, pulse, manager prompt and plan renewal emails."],
     ["Razorpay and Dodo Payments", "Payments. Razorpay serves customers in India and Dodo Payments serves the rest of the world."],
     ["Google Analytics", "Page views, only if you allow them. We turn off advertising features and ad personalisation."]],
     "These providers process data for us under their own terms. Some of their servers are outside India, so your data can be processed in other countries."],

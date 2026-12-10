@@ -20,6 +20,7 @@ import { derailmentPage, takePage, reportPage } from "./views/derailment.js";
 import { derailmentPreviewPage, roiPreviewPage } from "./views/teasers.js";
 import { allowed } from "./catalog.js";
 import { drawSidebar } from "./views/sidebar.js";
+import { privacyPage } from "./views/privacy.js";
 
 let role; // professional role, loaded once per visit after sign-in
 let meCache = null, meAt = 0; // /api/me, kept for 20 seconds so the sidebar does not refetch on every page
@@ -30,6 +31,7 @@ const routes = [
   { re: /^\/sign-in$/, public: true, run: () => authView("in")(main) },
   { re: /^\/sign-up$/, public: true, run: () => authView("up")(main) },
   { re: /^\/welcome$/, noRole: true, noSide: true, run: () => welcomePage(main, navigate, (r) => { role = r; }) },
+  { re: /^\/privacy$/, public: true, side: true, run: () => privacyPage(main) },
   { re: /^\/pricing$/, public: true, side: true, run: () => pricingPage(main, navigate) },
   { re: /^\/billing\/return$/, run: () => billingReturnPage(main, async () => { try { await auth().session.getToken({ skipCache: true }); } catch {} meAt = 0; }) },
   { re: /^\/account$/, noRole: true, run: () => accountPage(main, navigate) },

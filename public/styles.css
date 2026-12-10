@@ -275,3 +275,9 @@ legend { font: 600 1.1rem var(--sans); padding: 0; margin-bottom: 0.5rem; }
   .has-side .site-header .wordmark { display: inline; }
 }
 @media (prefers-reduced-motion: reduce) { .side { transition: none !important; } }
+
+.site-footer { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 2rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.875rem; }
+.site-footer a { color: var(--muted); }
+.site-footer a:hover { color: var(--text); }
+.legal h2 { font-size: 1.3rem; }
+.legal p { max-width: var(--read); }

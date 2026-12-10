@@ -12,6 +12,18 @@
   },
   "triggers": { "crons": ["30 3 * * *"] },
   // Public invite routes (/respond, /pulse): 30 requests per minute per visitor. Namespace id is any unique number in this account.
-  "ratelimits": [{ "name": "PUBLIC_RL", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }]
+  "ratelimits": [{ "name": "PUBLIC_RL", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }],
+  // Pull request previews (Workers Builds runs "wrangler preview"). Previews get their own rate limit namespace and a dummy
+  // Airtable base, so a preview can never read or write production data. Preview secrets are not set, so previews stay inert.
+  "previews": {
+    "vars": {
+      "APP_ORIGIN": "https://psyche.virorah.com",
+      "AIRTABLE_BASE_ID": "appPREVIEWDISABLED",
+      "CLERK_ISSUER": "https://trusted-dassie-3545.clerk.accounts.dev",
+      "CLERK_JWKS_URL": "https://trusted-dassie-3545.clerk.accounts.dev/.well-known/jwks.json",
+      "DODO_ENV": "test"
+    },
+    "ratelimits": [{ "name": "PUBLIC_RL", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } }]
+  }
   // Secrets (set with `wrangler secret put`): AIRTABLE_TOKEN, CLERK_SECRET_KEY, RESEND_API_KEY, RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET, DODO_API_KEY, DODO_WEBHOOK_SECRET, DODO_PRODUCTS (JSON: {"essential:annual":"pdt_...", "essential:half_yearly":..., "essential:quarterly":..., "professional:annual":..., "professional:half_yearly":...})
 }

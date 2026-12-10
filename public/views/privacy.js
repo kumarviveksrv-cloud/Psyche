@@ -3,7 +3,7 @@ import { link } from "../components.js";
 
 // Plain-language privacy policy. Every statement here describes what the code does today; change this page when the code changes.
 const EFFECTIVE = "10 December 2026";
-const CONTACT = "support@virorah.com";
+const CONTACT = "info@virorah.com";
 
 const SECTIONS = [
   ["Who we are", [

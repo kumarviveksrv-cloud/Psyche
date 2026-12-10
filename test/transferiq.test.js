@@ -53,3 +53,24 @@ test("a response stores no identity, works once, and shows only in a group of fi
   assert.equal((await tiq.pulseInfo({ db, token: "x".repeat(43) })).status, 404);
   assert.equal((await tiq.results({ db, userId: "other", id })).status, 404);
 });
+
+import { TYPES, MOMENTS, promptFor, library } from "../src/tools/transferiq/activation.js";
+test("activation library has 10 programme types and 5 moments each, 50 prompts", () => {
+  assert.equal(TYPES.length, 10); assert.equal(MOMENTS.length, 5);
+  for (const t of TYPES) { assert.equal(t.p.length, 5); for (const p of t.p) assert.ok(p.length > 20 && !p.includes("—")); }
+  assert.equal(new Set(TYPES.flatMap((t) => t.p)).size, 50);
+  assert.match(promptFor("sales", "w2"), /Play me back one call/); assert.equal(promptFor("sales", "nope"), null); assert.equal(promptFor("x", "w2"), null);
+  assert.equal(library().types.length, 10);
+});
+test("activation send emails each manager the prompt, stores nothing, and validates", async () => {
+  const db = fakeDb(), sent = [], mail = async (m) => { sent.push(...m); };
+  const body = { type: "ftm", moment: "w2", fromName: "Vivek", programme: "FTM cohort", managers: [{ email: "a@x.com", who: "Asha" }, { email: "b@x.com" }] };
+  const r = await tiq.activationSend({ db, mail, body });
+  assert.equal(r.status, 201); assert.equal(sent.length, 2);
+  assert.match(sent[0].text, /one-to-one you ran/); assert.match(sent[0].subject, /Asha/);
+  assert.equal((await db.list("Pulse_Invites", { max: 10 })).length, 0);
+  for (const bad of [{ ...body, type: "zzz" }, { ...body, moment: "zzz" }, { ...body, fromName: "" }, { ...body, managers: [] }, { ...body, managers: [{ email: "nope" }] }, { ...body, managers: [{ email: "a@x.com" }, { email: "A@x.com" }] }]) {
+    assert.ok([400].includes((await tiq.activationSend({ db, mail, body: bad })).status));
+  }
+  assert.equal((await tiq.activationSend({ db, mail: async () => { throw new Error("x"); }, body })).status, 502);
+});

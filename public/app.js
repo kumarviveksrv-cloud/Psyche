@@ -13,6 +13,7 @@ import { accountPage } from "./views/account.js";
 import { pricingPage, billingReturnPage } from "./views/pricing.js";
 import { studioPage } from "./views/studio.js";
 import { transferiqPage } from "./views/transferiq.js";
+import { activationPage } from "./views/activation.js";
 import { pulsePage } from "./views/pulse.js";
 import { surveyPage } from "./views/survey.js";
 import { roiPage } from "./views/roi.js";
@@ -50,6 +51,7 @@ const routes = [
   { re: /^\/tools\/roi$/, run: async () => { const me = await api.get("/api/me"); return allowed(me.plan, "essential") ? roiPage(main, navigate) : "/tools/roi/preview"; } },
   { re: /^\/tools\/survey\/([a-z0-9-]+)(?:\/(take|report))?$/, run: (m) => surveyPage(main, navigate, m[1], m[2]) },
   { re: /^\/tools\/studio(?:\/(m[1-8]|blueprint))?$/, run: (m) => studioPage(main, navigate, m[1]) },
+  { re: /^\/tools\/transferiq\/activation$/, run: () => activationPage(main) },
   { re: /^\/tools\/transferiq(?:\/([0-9a-f-]{36}))?$/, run: (m) => transferiqPage(main, navigate, m[1]) },
   { re: /^\/pulse\/([A-Za-z0-9_-]+)$/, public: true, bare: true, run: (m) => pulsePage(main, m[1]) },
   { re: /^\/tools\/calc\/([a-z0-9-]+)$/, run: (m) => calcPage(main, navigate, m[1]) },

@@ -22,6 +22,7 @@ async function home(root, navigate) {
   mount(root, h("div", { class: "stack", style: "--gap:1.5rem" }, h("h1", {}, "TransferIQ pulses"),
     h("p", { class: "lede" }, "Ask participants and their managers, 30, 60 and 90 days after a programme, whether the learning is being used."),
     h("p", { class: "read muted" }, "Each person gets a link by email and answers six short statements. You see results only for groups of five or more responses, so no individual can be picked out."),
+    h("p", { class: "read" }, link(`${base}/activation`, "Manager Activation Library: questions managers ask participants, by programme type")),
     programs.length ? h("section", { class: "section" }, h("h2", {}, "Your programmes"), h("ul", { class: "invites" }, programs.map((p) => h("li", {}, h("span", {}, link(`${base}/${p.id}`, p.name), h("span", { class: "muted small" }, ` ended ${when(p.endDate)}`)))))) : null,
     h("form", { class: "stack", onsubmit: create }, h("h2", {}, "Add a programme"),
       h("div", { class: "field" }, h("label", { for: "pn" }, "Programme name"), name), h("div", { class: "field" }, h("label", { for: "pe" }, "Date the programme ended"), end), msg,

@@ -121,6 +121,13 @@ export async function handle(request, env, deps) {
     }
 
     // TransferIQ: follow-up pulses to participants and their managers after a programme.
+    const act = path.match(/^\/api\/tools\/transferiq\/activation(?:\/(send))?$/);
+    if (act) {
+      if (!hasAccess(plan, TOOL_PLAN.transferiq)) return json({ error: "upgrade_required", required: TOOL_PLAN.transferiq, name: "TransferIQ pulses" }, 403);
+      if (!act[1] && method === "GET") return tiq.activationLibrary();
+      if (act[1] && method === "POST") { const b = await needs(); return b.error ? json({ error: b.error }, 400) : await tiq.activationSend({ ...ctx, body: b.value }); }
+      return json({ error: "method_not_allowed" }, 405);
+    }
     const tq = path.match(/^\/api\/tools\/transferiq\/programs(?:\/([0-9a-f-]{36})(?:\/(send|results))?)?$/);
     if (tq) {
       if (!hasAccess(plan, TOOL_PLAN.transferiq)) return json({ error: "upgrade_required", required: TOOL_PLAN.transferiq, name: "TransferIQ pulses" }, 403);

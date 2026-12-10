@@ -1,6 +1,7 @@
 import { newToken, hashToken, validTokenShape } from "../lib/tokens.js";
 import { cleanEmail, cleanName } from "../lib/validate.js";
-import { pulseEmail } from "../lib/email.js";
+import { pulseEmail, activationEmail } from "../lib/email.js";
+import { MOMENTS, library, typeOf, promptFor, momentIndex } from "../tools/transferiq/activation.js";
 import { json } from "../lib/http.js";
 import { CHECKPOINTS, ITEMS, ROLES, indexOf, aggregate } from "../tools/transferiq/pulse.js";
 
@@ -110,4 +111,24 @@ export async function pulseSubmit({ db, token, body }) {
   await db.create(R, { pulse_id: crypto.randomUUID(), program_ref: row.fields.program_ref, respondent_role: role, checkpoint: row.fields.checkpoint, answers_json: JSON.stringify(body.answers), mtrs_score: score });
   await db.update(INV, row.id, { status: "completed" });
   return json({ ok: true });
+}
+
+// Manager Activation Library. Fixed content; sending stores nothing, so manager emails are never kept by us.
+export const activationLibrary = () => json(library());
+
+export async function activationSend({ mail, body }) {
+  const prompt = promptFor(body?.type, body?.moment), fromName = cleanName(body?.fromName), programme = cleanName(body?.programme);
+  const managers = Array.isArray(body?.managers) ? body.managers : [];
+  if (!prompt || !fromName || !programme || managers.length < 1 || managers.length > MAX_PEOPLE) return json({ error: "invalid_input", max: MAX_PEOPLE }, 400);
+  const list = [];
+  for (const m of managers) {
+    const email = cleanEmail(m?.email), who = m?.who ? cleanName(m.who) : "";
+    if (!email || who === null) return json({ error: "invalid_input" }, 400);
+    list.push({ email, who });
+  }
+  if (new Set(list.map((m) => m.email)).size !== list.length) return json({ error: "duplicate_email" }, 400);
+  const moment = MOMENTS[momentIndex(body.moment)].l;
+  try { await mail(list.map((m) => ({ to: m.email, ...activationEmail({ fromName, programme, moment, prompt, who: m.who }) }))); }
+  catch { return json({ error: "email_failed" }, 502); }
+  return json({ sent: list.length, type: typeOf(body.type).l }, 201);
 }
